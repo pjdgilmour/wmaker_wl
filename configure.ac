@@ -95,6 +95,14 @@ AC_SUBST(WUTIL_VERSION)
 dnl Checks for programs
 dnl ===================
 AC_PROG_CC
+AC_PATH_PROG([CARGO], [cargo])
+AS_IF([test -z "$CARGO"], [AC_MSG_ERROR([cargo is required to build the Rust geometry library])])
+AC_ARG_ENABLE([wayland], [AS_HELP_STRING([--enable-wayland], [build and install the Rust Wayland compositor and its session])],
+              [], [enable_wayland=no])
+AM_CONDITIONAL([BUILD_WAYLAND], [test "x$enable_wayland" = xyes])
+AC_ARG_VAR([RUST_TARGET], [Rust target triple for cross-compilation])
+AS_IF([test "$cross_compiling" = yes && test -z "$RUST_TARGET"],
+      [AC_MSG_ERROR([set RUST_TARGET to the Rust target triple when cross-compiling])])
 WM_PROG_CC_C11
 AC_PROG_LN_S
 LT_INIT

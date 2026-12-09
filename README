@@ -313,3 +313,72 @@ be found in po/README and Window Maker/README
 If you have any comments, fixes and bug reports (filled BUGFORMs) send them
 to wmaker-dev@googlegroups.com
 
+Rust and Wayland
+----------------
+
+The X11 window manager links its intersection calculations from
+rust/geometry-rs. This includes window placement and monitor selection.
+The C implementation in migration/reference is an oracle for Rust Anything.
+To repeat the comparison from the source root:
+
+    rust-anything build rust/geometry-rs
+    rust-anything diff rust/geometry-rs
+    rust-anything gate rust/geometry-rs
+
+The experimental wmaker-wayland executable uses Smithay 0.7 and shares the
+geometry crate. Its backend and protocol handlers are adapted from Smithay's
+Smallvil example (see rust/wmaker-wayland/LICENSE-Smithay).
+
+Build the nested compositor with Rust 1.97+, Cargo, pkg-config and the EGL,
+Wayland and xkbcommon development libraries:
+
+    cargo build --release --locked --manifest-path rust/wmaker-wayland/Cargo.toml
+    rust/wmaker-wayland/target/release/wmaker-wayland -- weston-terminal
+
+The command after -- receives the new WAYLAND_DISPLAY. The compositor also
+prints its socket name for launching additional clients from another terminal.
+Click to focus, use Alt+Tab to cycle windows and Alt+1 through Alt+0 to switch
+between ten workspaces. Ctrl+Alt+Backspace exits the compositor. Native
+xdg-shell windows can request a move, resize, maximize or fullscreen.
+
+To build and install both binaries and the Wayland login entry in the
+configured prefix:
+
+    ./autogen.sh
+    ./configure --enable-wayland
+    make
+    make install
+
+The Wayland login entry runs Weston with its DRM backend and kiosk shell to
+provide the display and input seat, then starts wmaker-wayland and
+weston-terminal. The same session can be started from a local TTY with
+"wmaker-wayland --tty -- weston-terminal". The nested backend currently
+presents one output.
+
+Native clients that negotiate server-side decorations through xdg-decoration
+or KDE server-decoration get a Window Maker title bar. Drag the title to
+move the window and the lower grips to resize it. The left button
+miniaturizes the window. Click its icon to restore it. The right button
+closes it. Applications that draw their own title bar keep it. The native
+frame reads solid focused and unfocused title colours, text colours, the title
+font family and the solid resize bar colour from the WindowMaker defaults.
+
+For the classic Dock, Clip, menus, WPrefs and X11 applications, run the X11
+desktop as one surface inside the native compositor. This requires Xwayland,
+xauth and xwayland-run. The compositor finds wmaker beside the installed
+executable or on PATH:
+
+    wmaker-wayland --classic
+
+The classic desktop reads its usual GNUstep defaults. Its X11 windows stay
+inside its Xwayland surface. Native clients use the compositor socket.
+In classic mode Alt shortcuts go to the embedded desktop. The native shell
+reads solid WorkspaceBack colours (hex or rgb:) and centred WindowPlacement
+from the WindowMaker domain at startup when wdread is available.
+
+For a headless smoke test, install Weston, Python GObject and GTK 3, then run:
+
+    python3 test/wayland-smoke.py /path/to/wmaker-wayland
+
+Pass the installed wmaker as a second argument to also test an X11 window.
+That check uses xwayland-run, Xwayland, xauth, xterm and xprop.

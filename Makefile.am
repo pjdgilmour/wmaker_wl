@@ -58,6 +58,35 @@ EXTRA_DIST = TODO BUGS BUGFORM FAQ INSTALL \
 	script/replace-ac-keywords.sh \
 	script/replace-generated-content.sh
 
+# Sources for the shared geometry library and the optional Wayland executable.
+EXTRA_DIST += test/wayland-smoke.py rust/geometry-rs/Cargo.toml rust/geometry-rs/Cargo.lock \
+    migration/reference/geometry.c migration/reference/inputs.jsonl \
+    rust/geometry-rs/rust-anything.json rust/geometry-rs/cases.jsonl \
+    rust/geometry-rs/recorded-from.json rust/geometry-rs/include/geometry_rs.h \
+    rust/geometry-rs/src/lib.rs rust/geometry-rs/src/port.rs \
+    rust/wmaker-wayland/Cargo.toml rust/wmaker-wayland/Cargo.lock \
+    rust/wmaker-wayland/LICENSE-Smithay \
+    $(patsubst $(srcdir)/%,%,$(wildcard $(srcdir)/rust/wmaker-wayland/src/*.rs \
+        $(srcdir)/rust/wmaker-wayland/src/handlers/*.rs $(srcdir)/rust/wmaker-wayland/src/grabs/*.rs))
+
+.PHONY: wayland
+wayland:
+	$(CARGO) build --locked --release --manifest-path "$(top_srcdir)/rust/wmaker-wayland/Cargo.toml" --target-dir "$(abs_builddir)/wayland-target" $(if $(RUST_TARGET),--target $(RUST_TARGET))
+
+if BUILD_WAYLAND
+all-local: wayland
+
+install-exec-local: wayland
+	$(MKDIR_P) "$(DESTDIR)$(bindir)"
+	$(INSTALL_PROGRAM) "$(abs_builddir)/wayland-target/$(if $(RUST_TARGET),$(RUST_TARGET)/)release/wmaker-wayland" "$(DESTDIR)$(bindir)/wmaker-wayland"
+
+uninstall-local:
+	rm -f "$(DESTDIR)$(bindir)/wmaker-wayland"
+endif
+
+clean-local:
+	rm -rf "$(abs_builddir)/wayland-target"
+
 
 .PHONY:	coverage-reset coverage
 

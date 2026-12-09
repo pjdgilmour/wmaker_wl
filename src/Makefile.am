@@ -160,7 +160,18 @@ AM_CPPFLAGS = $(DFLAGS) \
 	@HEADER_SEARCH_PATH@
 
 
+geometry_dir = $(top_srcdir)/rust/geometry-rs
+geometry_target = $(abs_builddir)/cargo-target
+geometry_archive = $(geometry_target)/$(if $(RUST_TARGET),$(RUST_TARGET)/)release/libgeometry_rs.a
+
+$(geometry_archive): $(geometry_dir)/src/lib.rs $(geometry_dir)/src/port.rs $(geometry_dir)/Cargo.toml $(geometry_dir)/Cargo.lock
+	$(AM_V_GEN)$(CARGO) build --offline --locked --release --manifest-path "$(geometry_dir)/Cargo.toml" --target-dir "$(geometry_target)" $(if $(RUST_TARGET),--target $(RUST_TARGET))
+
+clean-local:
+	rm -rf "$(geometry_target)"
+
 wmaker_LDADD = \
+	$(geometry_archive) \
 	$(top_builddir)/WINGs/libWINGs.la\
 	$(top_builddir)/WINGs/libWUtil.la\
 	$(top_builddir)/wrlib/libwraster.la\

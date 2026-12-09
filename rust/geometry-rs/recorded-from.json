@@ -1,0 +1,15 @@
+{
+  "unit": "geometry.c",
+  "files": 1,
+  "fingerprint": "ff46a4729267aebd",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 499,
+  "cases_hash": "418e22cc2676c831",
+  "generated": 499,
+  "dropped": 0,
+  "inapplicable": 0
+}

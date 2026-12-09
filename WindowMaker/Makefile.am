@@ -81,7 +81,12 @@ nodist_prefsdata_DATA = $(GENERATED_MENUS)
 xsessionsdir = @datadir@/xsessions
 xsessions_DATA = wmaker.desktop
 
-EXTRA_DIST = $(addsuffix .in, $(GENERATED_MENUS)) wmaker.desktop
+if BUILD_WAYLAND
+waylandsessionsdir = $(datadir)/wayland-sessions
+waylandsessions_DATA = wmaker-wayland.desktop
+endif
+
+EXTRA_DIST = $(addsuffix .in, $(GENERATED_MENUS)) wmaker.desktop wmaker-wayland.desktop
 
 CLEANFILES = $(GENERATED_MENUS)
 

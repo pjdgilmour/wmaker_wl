@@ -1,0 +1,6 @@
+{"fn":"calcIntersectionArea","args":[-1920,0,1920,1080,-100,25,200,160]}
+{"fn":"calcIntersectionArea","args":[0,0,1920,1080,1920,40,200,300]}
+{"fn":"calcIntersectionArea","args":[40,39,256,256,40,39,256,256]}
+{"fn":"calcIntersectionLength","args":[64,0,50,40]}
+{"fn":"calcIntersectionLength","args":[-120,300,-125,4]}
+{"fn":"calcIntersectionLength","args":[20,10,12,80]}

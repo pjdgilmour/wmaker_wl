@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Window Maker (Wayland)
+Comment=Experimental Window Maker Wayland session
+Exec=wmaker-wayland --tty -- weston-terminal
+TryExec=wmaker-wayland
+Type=Application
