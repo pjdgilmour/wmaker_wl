@@ -326,7 +326,14 @@ To repeat the comparison from the source root:
     rust-anything gate rust/geometry-rs
 
 The experimental wmaker-wayland executable uses Smithay 0.7 and shares the
-geometry crate. Its backend and protocol handlers are adapted from Smithay's
+geometry crate. It also uses libwraster's RGB/HSV conversions from
+rust/color-rs to shade solid Window Maker frame textures. The public libwraster
+functions RRGBtoHSV and RHSVtoRGB retain their C signatures. To verify this
+port, run `rust-anything gate rust/color-rs`. The full `make check` also
+compares the public library against the C reference for every 24-bit RGB
+colour and every HSV colour with a hue between 0 and 359 degrees.
+
+The Wayland backend and protocol handlers are adapted from Smithay's
 Smallvil example (see rust/wmaker-wayland/LICENSE-Smithay).
 
 Build the nested compositor with Rust 1.97+, Cargo, pkg-config and the EGL,

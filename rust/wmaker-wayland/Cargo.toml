@@ -9,5 +9,6 @@ publish = false
 smithay = { version = "=0.7.0", default-features = false, features = ["backend_winit", "wayland_frontend", "desktop"] }
 bitflags = "2"
 ab_glyph = "0.2"
+color-rs = { path = "../color-rs" }
 geometry-rs = { path = "../geometry-rs" }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }

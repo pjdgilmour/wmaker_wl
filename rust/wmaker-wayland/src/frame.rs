@@ -39,6 +39,22 @@ type Rect = Rectangle<i32, Logical>;
 type Pos = Point<i32, Logical>;
 type Rgb = [u8; 3];
 
+// Match wTextureMakeSolid, including its special relief colours for black.
+fn relief_colors(rgb: Rgb) -> (Rgb, Rgb) {
+    use color_rs::port::{wr_hsv_to_rgb, wr_rgb_to_hsv};
+    let [r, g, b] = rgb;
+    if rgb == [0; 3] {
+        return ([0xb6; 3], [0x61; 3]);
+    }
+    let hsv = wr_rgb_to_hsv(u32::from_be_bytes([0, r, g, b]));
+    let value = hsv & 255;
+    let shade = |v| {
+        let [_, r, g, b] = wr_hsv_to_rgb((hsv & !255) | v).to_be_bytes();
+        [r, g, b]
+    };
+    (shade((value * 16 / 10).min(255)), shade(value / 2))
+}
+
 pub struct Theme {
     pub active: Rgb,
     pub inactive: Rgb,
@@ -241,12 +257,7 @@ impl Strip {
         if w <= 0 || h <= 0 {
             return;
         }
-        let light = if bg == [0; 3] {
-            [96; 3]
-        } else {
-            bg.map(|v| v.saturating_add(v / 2))
-        };
-        let dim = bg.map(|v| v / 2);
+        let (light, dim) = relief_colors(bg);
         self.rect(x, y, w, h, bg);
         self.rect(x, y, w - 1, 1, light);
         self.rect(x, y, 1, h - 1, light);
@@ -403,15 +414,10 @@ impl Bars {
         let mut grip = Strip::new(a.visible, GRIP, a.offset, theme.grip);
         grip.bevel(0, 0, w, GRIP, theme.grip);
         let corner = ((w - 20) / 2).clamp(0, 28);
+        let (light, dim) = relief_colors(theme.grip);
         for x in [corner, w - corner - 1] {
-            grip.rect(x, 1, 1, GRIP - 2, theme.grip.map(|c| c / 2));
-            grip.rect(
-                x + 1,
-                1,
-                1,
-                GRIP - 2,
-                theme.grip.map(|c| c.saturating_add(c / 2)),
-            );
+            grip.rect(x, 1, 1, GRIP - 2, dim);
+            grip.rect(x + 1, 1, 1, GRIP - 2, light);
         }
         Self {
             appearance: a,
@@ -524,6 +530,13 @@ pub fn elements(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn solid_relief_matches_window_maker() {
+        assert_eq!(relief_colors([0; 3]), ([182; 3], [97; 3]));
+        assert_eq!(relief_colors([170; 3]), ([255; 3], [85; 3]));
+        assert_eq!(relief_colors([255, 0, 0]), ([255, 0, 0], [127, 0, 0]));
+    }
 
     #[test]
     fn frame_geometry_and_targets_agree() {

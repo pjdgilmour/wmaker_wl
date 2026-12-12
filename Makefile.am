@@ -64,6 +64,10 @@ EXTRA_DIST += test/wayland-smoke.py rust/geometry-rs/Cargo.toml rust/geometry-rs
     rust/geometry-rs/rust-anything.json rust/geometry-rs/cases.jsonl \
     rust/geometry-rs/recorded-from.json rust/geometry-rs/include/geometry_rs.h \
     rust/geometry-rs/src/lib.rs rust/geometry-rs/src/port.rs \
+    migration/reference/color/color.c migration/reference/color/inputs.jsonl \
+    rust/color-rs/Cargo.toml rust/color-rs/Cargo.lock rust/color-rs/rust-anything.json \
+    rust/color-rs/cases.jsonl rust/color-rs/recorded-from.json rust/color-rs/include/color_rs.h \
+    rust/color-rs/src/lib.rs rust/color-rs/src/port.rs \
     rust/wmaker-wayland/Cargo.toml rust/wmaker-wayland/Cargo.lock \
     rust/wmaker-wayland/LICENSE-Smithay \
     $(patsubst $(srcdir)/%,%,$(wildcard $(srcdir)/rust/wmaker-wayland/src/*.rs \

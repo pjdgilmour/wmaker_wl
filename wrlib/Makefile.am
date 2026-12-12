@@ -14,7 +14,7 @@ lib_LTLIBRARIES = libwraster.la
 
 libwraster_la_LDFLAGS = -version-info @WRASTER_VERSION@
 
-CLEANFILES = wraster.h
+CLEANFILES = wraster.h wraster-color.s
 EXTRA_DIST += wraster.h.in
 
 if HAVE_LD_VERSION_SCRIPT
@@ -89,7 +89,16 @@ libwraster_la_SOURCES += load_magick.c
 endif
 
 AM_CFLAGS = @MAGICKFLAGS@
-AM_CPPFLAGS = $(DFLAGS) @HEADER_SEARCH_PATH@
+# Let libtool assemble the same position-independent Rust code for its shared
+# and static libraries. Both keep the public struct-based C entry points.
+color_dir = $(top_srcdir)/rust/color-rs
+nodist_libwraster_la_SOURCES = wraster-color.s
+wraster-color.s: $(color_dir)/src/lib.rs $(color_dir)/src/port.rs
+	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name color_rs --crate-type=lib \
+	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=asm \
+	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(color_dir)/src/lib.rs
+
+AM_CPPFLAGS = -I$(color_dir)/include $(DFLAGS) @HEADER_SEARCH_PATH@
 
 libwraster_la_LIBADD = @LIBRARY_SEARCH_PATH@ @GFXLIBS@ @MAGICKLIBS@ @XLIBS@ @LIBXMU@ -lm
 
@@ -119,3 +128,11 @@ libwraster.map: $(nodist_include_HEADERS) $(top_srcdir)/script/generate-mapfile-
 	$(AM_V_GEN)$(top_srcdir)/script/generate-mapfile-from-header.sh \
 		-n LIBWRASTER -v $(WRASTER_VERSION) $<  >  $@
 endif
+
+check_PROGRAMS = wraster-color-test
+wraster_color_test_SOURCES = tests/check-color.c ../migration/reference/color/color.c
+wraster_color_test_CPPFLAGS = -I$(top_builddir)/wrlib @XCFLAGS@ \
+	-Dwr_rgb_to_hsv=reference_rgb_to_hsv -Dwr_hsv_to_rgb=reference_hsv_to_rgb
+wraster_color_test_LDADD = libwraster.la
+check-local: wraster-color-test$(EXEEXT)
+	./wraster-color-test$(EXEEXT)

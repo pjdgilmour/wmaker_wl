@@ -226,6 +226,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "color-rs"
+version = "0.1.0"
+
+[[package]]
 name = "combine"
 version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2053,6 +2057,7 @@ version = "0.1.0"
 dependencies = [
  "ab_glyph",
  "bitflags 2.13.2",
+ "color-rs",
  "geometry-rs",
  "smithay",
  "tracing-subscriber",

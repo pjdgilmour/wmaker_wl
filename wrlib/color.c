@@ -21,109 +21,28 @@
 
 #include <config.h>
 
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
 #include <X11/Xlib.h>
-
-#include <assert.h>
-
 #include "wraster.h"
-#include "wr_i18n.h"
+#include "color_rs.h"
 
-
-#define MIN(a,b)	((a)<(b) ? (a) : (b))
-#define MAX(a,b)	((a)>(b) ? (a) : (b))
-
-#define MIN3(a,b,c)	MIN(MIN(a,b), c)
-#define MAX3(a,b,c)	MAX(MAX(a,b), c)
-
-void RHSVtoRGB(const RHSVColor * hsv, RColor * rgb)
+void RHSVtoRGB(const RHSVColor *hsv, RColor *rgb)
 {
-	int h = hsv->hue % 360;
-	int s = hsv->saturation;
-	int v = hsv->value;
-	int i, f;
-	int p, q, t;
+	unsigned int packed = ((unsigned int)hsv->hue << 16) |
+	                      ((unsigned int)hsv->saturation << 8) | hsv->value;
+	unsigned int color = wr_hsv_to_rgb(packed);
 
-	if (s == 0) {
-		rgb->red = rgb->green = rgb->blue = v;
-		return;
-	}
-	i = h / 60;
-	f = h % 60;
-	p = v * (255 - s) / 255;
-	q = v * (255 - s * f / 60) / 255;
-	t = v * (255 - s * (60 - f) / 60) / 255;
-
-	switch (i) {
-	case 0:
-		rgb->red = v;
-		rgb->green = t;
-		rgb->blue = p;
-		break;
-	case 1:
-		rgb->red = q;
-		rgb->green = v;
-		rgb->blue = p;
-		break;
-	case 2:
-		rgb->red = p;
-		rgb->green = v;
-		rgb->blue = t;
-		break;
-	case 3:
-		rgb->red = p;
-		rgb->green = q;
-		rgb->blue = v;
-		break;
-	case 4:
-		rgb->red = t;
-		rgb->green = p;
-		rgb->blue = v;
-		break;
-	case 5:
-		rgb->red = v;
-		rgb->green = p;
-		rgb->blue = q;
-		break;
-	}
+	rgb->red = color >> 16;
+	rgb->green = color >> 8;
+	rgb->blue = color;
 }
 
-void RRGBtoHSV(const RColor * rgb, RHSVColor * hsv)
+void RRGBtoHSV(const RColor *rgb, RHSVColor *hsv)
 {
-	int h, s, v;
-	int max = MAX3(rgb->red, rgb->green, rgb->blue);
-	int min = MIN3(rgb->red, rgb->green, rgb->blue);
+	unsigned int packed = ((unsigned int)rgb->red << 16) |
+	                      ((unsigned int)rgb->green << 8) | rgb->blue;
+	unsigned int color = wr_rgb_to_hsv(packed);
 
-	v = max;
-
-	if (max == 0)
-		s = 0;
-	else
-		s = (max - min) * 255 / max;
-
-	if (s == 0)
-		h = 0;
-	else {
-		int rc, gc, bc;
-
-		rc = (max - rgb->red) * 255 / (max - min);
-		gc = (max - rgb->green) * 255 / (max - min);
-		bc = (max - rgb->blue) * 255 / (max - min);
-
-		if (rgb->red == max) {
-			h = ((bc - gc) * 60 / 255);
-		} else if (rgb->green == max) {
-			h = 2 * 60 + ((rc - bc) * 60 / 255);
-		} else {
-			h = 4 * 60 + ((gc - rc) * 60 / 255);
-		}
-		if (h < 0)
-			h += 360;
-	}
-
-	hsv->hue = h;
-	hsv->saturation = s;
-	hsv->value = v;
+	hsv->hue = color >> 16;
+	hsv->saturation = color >> 8;
+	hsv->value = color;
 }

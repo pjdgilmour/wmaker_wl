@@ -1,0 +1,55 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../../migration/reference/color",
+  "unit": "color.c",
+  "language": "c",
+  "kind": "c-abi",
+  "crate_name": "color-rs",
+  "exports": [
+    {
+      "name": "wr_rgb_to_hsv",
+      "file": "color.c",
+      "line": 133,
+      "params": [
+        {
+          "name": "rgb",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "unsigned int",
+      "prototype": "unsigned int wr_rgb_to_hsv(unsigned int rgb)"
+    },
+    {
+      "name": "wr_hsv_to_rgb",
+      "file": "color.c",
+      "line": 141,
+      "params": [
+        {
+          "name": "hsv",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "unsigned int",
+      "prototype": "unsigned int wr_hsv_to_rgb(unsigned int hsv)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "replace"
+}

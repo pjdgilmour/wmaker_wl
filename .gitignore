@@ -153,3 +153,6 @@ WPrefs.app/WPrefs.desktop
 /doc/wmaker.1
 /doc/wmsetbg.1
 /build-local/
+
+/wrlib/wraster-color.s
+/wrlib/wraster-color-test

@@ -134,7 +134,7 @@ the server.
 @item Basic obvious stuff
 
 @itemize
-@item Rust 1.97 or newer and Cargo (for the shared window geometry library)
+@item Rust 1.97 or newer and Cargo (for window geometry and raster colour conversion)
 
 @item @emph{gcc} (or some other ANSI C compiler, supporting some C99 extensions)
 @item @emph{glibc} development files (usually @file{glibc-devel} in Linux distributions)

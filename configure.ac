@@ -95,6 +95,9 @@ AC_SUBST(WUTIL_VERSION)
 dnl Checks for programs
 dnl ===================
 AC_PROG_CC
+AM_PROG_AS
+AC_PATH_PROG([RUSTC], [rustc])
+AS_IF([test -z "$RUSTC"], [AC_MSG_ERROR([rustc is required to build libwraster])])
 AC_PATH_PROG([CARGO], [cargo])
 AS_IF([test -z "$CARGO"], [AC_MSG_ERROR([cargo is required to build the Rust geometry library])])
 AC_ARG_ENABLE([wayland], [AS_HELP_STRING([--enable-wayland], [build and install the Rust Wayland compositor and its session])],
