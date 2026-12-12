@@ -156,3 +156,12 @@ WPrefs.app/WPrefs.desktop
 
 /wrlib/wraster-color.s
 /wrlib/wraster-color-test
+
+/wrlib/wraster-gradient.s
+/WINGs/wutil-token.s
+/WINGs/wutil-token.map
+/wrlib/wraster-scale.s
+/wrlib/wraster-blur.s
+/wrlib/wraster-bevel.s
+/wrlib/wraster-alpha.s
+/wrlib/wraster-transform.s

@@ -3,74 +3,57 @@ use crate::{
     desktop::mapped, grabs::resize_grab::ResizeEdge, handlers::decoration::server_frame,
     WindowMaker,
 };
-use ab_glyph::{point, Font, FontArc, ScaleFont};
+use ab_glyph::FontArc;
 use smithay::{
-    backend::{
-        allocator::Fourcc,
-        renderer::{
-            element::{
-                memory::{MemoryRenderBuffer, MemoryRenderBufferRenderElement},
-                surface::WaylandSurfaceRenderElement,
-                AsRenderElements, Kind,
-            },
-            gles::GlesRenderer,
+    backend::renderer::{
+        element::{
+            memory::{MemoryRenderBuffer, MemoryRenderBufferRenderElement},
+            surface::WaylandSurfaceRenderElement,
+            AsRenderElements, Kind,
         },
+        ImportAll, ImportMem,
     },
-    desktop::Window,
+    desktop::{Space, Window},
     reexports::{
         wayland_protocols::xdg::shell::server::xdg_toplevel::State,
         wayland_server::protocol::wl_surface::WlSurface,
     },
-    utils::{Logical, Point, Rectangle, Size, Transform},
+    utils::{Logical, Point, Rectangle, Size},
     wayland::{
         compositor::with_states,
         shell::xdg::{ToplevelSurface, XdgToplevelSurfaceData},
     },
 };
-use std::{
-    cell::{Cell, RefCell},
-    process::Command,
-};
+use std::cell::{Cell, RefCell};
 
-const TITLE: i32 = 22;
+// TS_NEW defaults in framewin.c and wconfig.h. The original 12px bold
+// font occupies a 17px line with four pixels of clearance on each side.
+const BORDER: i32 = 1;
+const TITLE: i32 = 17 + 2 * 4;
 const GRIP: i32 = 8;
-const TILE: i32 = 64;
+const TOP: i32 = BORDER + TITLE;
+const BOTTOM: i32 = GRIP + BORDER;
+
 type Rect = Rectangle<i32, Logical>;
 type Pos = Point<i32, Logical>;
 type Rgb = [u8; 3];
 
-// Match wTextureMakeSolid, including its special relief colours for black.
-fn relief_colors(rgb: Rgb) -> (Rgb, Rgb) {
-    use color_rs::port::{wr_hsv_to_rgb, wr_rgb_to_hsv};
-    let [r, g, b] = rgb;
-    if rgb == [0; 3] {
-        return ([0xb6; 3], [0x61; 3]);
-    }
-    let hsv = wr_rgb_to_hsv(u32::from_be_bytes([0, r, g, b]));
-    let value = hsv & 255;
-    let shade = |v| {
-        let [_, r, g, b] = wr_hsv_to_rgb((hsv & !255) | v).to_be_bytes();
-        [r, g, b]
-    };
-    (shade((value * 16 / 10).min(255)), shade(value / 2))
-}
+pub use wmaker_wayland::widgets::{load_font, relief_colors, Strip};
 
 pub struct Theme {
+    pub textures: crate::plist::Value,
+    pub border: Rgb,
+    pub focused_border: Rgb,
+    pub owner: Rgb,
+    pub owner_text: Rgb,
     pub active: Rgb,
     pub inactive: Rgb,
     pub active_text: Rgb,
     pub inactive_text: Rgb,
     pub grip: Rgb,
     pub font: Option<FontArc>,
-}
-
-pub fn load_font(pattern: &str) -> Option<FontArc> {
-    let result = Command::new("fc-match")
-        .args(["-f", "%{file}", "--", pattern])
-        .output()
-        .ok()?;
-    let path = std::str::from_utf8(&result.stdout).ok()?;
-    FontArc::try_from_vec(std::fs::read(path).ok()?).ok()
+    pub font_px: f32,
+    pub justify: i8,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -83,13 +66,26 @@ pub enum Part {
 }
 
 #[derive(Default)]
-struct Miniature(Cell<Option<Pos>>);
+struct Shaded(Cell<bool>);
+
+pub fn shaded(w: &Window) -> bool {
+    decorated(w.toplevel().unwrap()) && w.user_data().get::<Shaded>().is_some_and(|v| v.0.get())
+}
+
+pub fn set_shaded(w: &Window, on: bool) {
+    w.user_data().insert_if_missing(Shaded::default);
+    w.user_data().get::<Shaded>().unwrap().0.set(on);
+}
+
+#[derive(Default)]
+struct Miniature(Cell<Option<(usize, Pos)>>);
+
+fn icon(window: &Window) -> Option<&Miniature> {
+    window.user_data().get::<Miniature>()
+}
 
 fn mini(window: &Window) -> Option<Pos> {
-    window
-        .user_data()
-        .get::<Miniature>()
-        .and_then(|m| m.0.get())
+    icon(window)?.0.get().map(|(_, pos)| pos)
 }
 pub fn shown(window: &Window) -> bool {
     mapped(window) && mini(window).is_none()
@@ -101,53 +97,85 @@ pub fn decorated(top: &ToplevelSurface) -> bool {
 
 pub fn client_rect(outer: Rect) -> Rect {
     Rect::new(
-        outer.loc + Pos::from((1, TITLE)),
+        outer.loc + Pos::from((BORDER, TOP)),
         (
-            (outer.size.w - 2).max(1),
-            (outer.size.h - TITLE - GRIP).max(1),
+            (outer.size.w - 2 * BORDER).max(1),
+            (outer.size.h - TOP - BOTTOM).max(1),
         )
             .into(),
     )
 }
 pub fn outer_rect(client: Rect) -> Rect {
     Rect::new(
-        client.loc - Pos::from((1, TITLE)),
+        client.loc - Pos::from((BORDER, TOP)),
         (
-            client.size.w.saturating_add(2),
-            client.size.h.saturating_add(TITLE + GRIP),
+            client.size.w.saturating_add(2 * BORDER),
+            client.size.h.saturating_add(TOP + BOTTOM),
         )
             .into(),
     )
 }
-fn tile_rect(loc: Pos) -> Rect {
-    Rect::new(loc, (TILE, TILE).into())
+fn tile_rect(loc: Pos, size: i32) -> Rect {
+    Rect::new(loc, (size, size).into())
 }
+// The X11 title texture is one pixel wider than the client. Its last
+// column is clipped by the right frame border. Share this layout between
+// painting and input so hidden buttons cannot intercept title drags.
+struct Layout {
+    core: i32,
+    title_start: i32,
+    title_end: i32,
+    corner: i32,
+}
+
+impl Layout {
+    fn new(width: i32) -> Self {
+        let core = width - 2 * BORDER;
+        Self {
+            core,
+            title_start: BORDER + if core >= TITLE * 4 { TITLE } else { 0 },
+            title_end: width - if core >= TITLE * 2 { TITLE } else { 0 },
+            corner: if core < 2 * 28 + 20 { core / 2 } else { 28 },
+        }
+    }
+
+    fn buttons(&self) -> impl Iterator<Item = (i32, Part)> {
+        [
+            (self.title_start > BORDER).then_some((BORDER, Part::Miniaturize)),
+            (self.title_end < self.core + 2 * BORDER).then_some((self.title_end, Part::Close)),
+        ]
+        .into_iter()
+        .flatten()
+    }
+}
+
 fn hit(client: Rect, pos: Pos) -> Option<Part> {
     let outer = outer_rect(client);
     if !outer.contains(pos) || client.contains(pos) {
         return None;
     }
     let x = pos.x - outer.loc.x;
-    let w = outer.size.w;
+    let layout = Layout::new(outer.size.w);
     if pos.y < client.loc.y {
-        if w >= TITLE * 3 && x < TITLE {
-            return Some(Part::Miniaturize);
-        }
-        if w >= TITLE * 2 && x >= w - TITLE {
-            return Some(Part::Close);
+        if pos.y >= outer.loc.y + BORDER && x < outer.size.w - BORDER {
+            for (left, part) in layout.buttons() {
+                if (left..left + TITLE).contains(&x) {
+                    return Some(part);
+                }
+            }
         }
         return Some(Part::Title);
     }
-    let corner = ((w - 20) / 2).clamp(0, 28);
+    let x = x - BORDER;
     let edge = if pos.y < client.loc.y + client.size.h {
-        if x == 0 {
+        if x < 0 {
             ResizeEdge::LEFT
         } else {
             ResizeEdge::RIGHT
         }
-    } else if x < corner {
+    } else if x < layout.corner {
         ResizeEdge::BOTTOM_LEFT
-    } else if x >= w - corner {
+    } else if x >= layout.core - layout.corner {
         ResizeEdge::BOTTOM_RIGHT
     } else {
         ResizeEdge::BOTTOM
@@ -165,12 +193,24 @@ impl WindowMaker {
         use smithay::desktop::WindowSurfaceType;
         for window in self.space.elements().rev().filter(|w| mapped(w)) {
             if let Some(loc) = mini(window) {
-                if tile_rect(loc).to_f64().contains(pos) {
+                if !self.preferences.disable_miniwindows
+                    && tile_rect(loc, self.preferences.icon_size)
+                        .to_f64()
+                        .contains(pos)
+                {
                     return Some(Target::Frame(window.clone(), Part::Restore));
                 }
                 continue;
             }
             let client = self.space.element_geometry(window)?;
+            if shaded(window) {
+                if pos.y < f64::from(client.loc.y) {
+                    if let Some(part) = hit(client, pos.to_i32_floor()) {
+                        return Some(Target::Frame(window.clone(), part));
+                    }
+                }
+                continue;
+            }
             let origin = client.loc - window.geometry().loc;
             if let Some((s, p)) =
                 window.surface_under(pos - origin.to_f64(), WindowSurfaceType::ALL)
@@ -186,150 +226,109 @@ impl WindowMaker {
         None
     }
 
+    fn icon_slots(&self, output: Rect) -> impl Iterator<Item = Pos> {
+        icon_slots(
+            self.work_area(output),
+            self.preferences.icon_size,
+            self.preferences.yard,
+            self.clip_rect(output),
+        )
+    }
+
+    pub fn arrange_icons(&self, output: Rect) {
+        for space in std::iter::once(&self.space).chain(&self.inactive) {
+            self.arrange_space(space, output);
+        }
+    }
+
+    fn arrange_space(&self, space: &Space<Window>, output: Rect) {
+        let icons = space.elements().filter(|w| mapped(w)).filter_map(icon);
+        compact_icons(icons, self.icon_slots(output), output.loc);
+    }
+
+    pub(crate) fn release_icon(&self, window: &Window, space: &Space<Window>) -> bool {
+        if icon(window).and_then(|m| m.0.take()).is_none() {
+            return false;
+        }
+        if self.preferences.auto_arrange_icons {
+            self.arrange_space(space, self.output_rect());
+        }
+        true
+    }
+
+    pub(crate) fn place_icon(&self, window: &Window, space: &Space<Window>, output: Rect) {
+        let occupied = space.elements().filter_map(mini);
+        let slot = free_slot(self.icon_slots(output), occupied, output.loc);
+        window.user_data().insert_if_missing(Miniature::default);
+        icon(window).unwrap().0.set(Some(slot));
+    }
+
     pub fn miniaturize(&mut self, window: &Window, serial: smithay::utils::Serial) {
         let Some(out) = self
             .space
             .outputs()
             .next()
-            .and_then(|o| self.space.output_geometry(o))
+            .and_then(|o| self.logical_output(o))
         else {
             return;
         };
-        let occupied: Vec<_> = self.space.elements().filter_map(mini).collect();
-        let cols = (out.size.w / TILE).max(1);
-        let rows = (out.size.h / TILE).max(1);
-        let loc = (0..rows)
-            .flat_map(|row| {
-                (0..cols).map(move |col| {
-                    out.loc + Pos::from((col * TILE, (out.size.h - (row + 1) * TILE).max(0)))
-                })
-            })
-            .find(|p| !occupied.contains(p))
-            .unwrap_or(out.loc);
-        window.user_data().insert_if_missing(Miniature::default);
-        window
-            .user_data()
-            .get::<Miniature>()
-            .unwrap()
-            .0
-            .set(Some(loc));
+        if !shown(window) {
+            return;
+        }
+        set_shaded(window, false);
+        self.place_icon(window, &self.space, out);
         window.set_activated(false);
         window.toplevel().unwrap().send_pending_configure();
         self.focus_top(serial);
     }
 }
 
-pub fn restore(window: &Window) {
-    if let Some(m) = window.user_data().get::<Miniature>() {
-        m.0.set(None);
-    }
+fn icon_slots(area: Rect, size: i32, yard: i32, clip: Option<Rect>) -> impl Iterator<Item = Pos> {
+    use yard_rs::port::{wm_icon_grid, wm_icon_point};
+    let grid = wm_icon_grid(
+        area.loc.x,
+        area.loc.y,
+        area.loc.x + area.size.w,
+        area.loc.y + area.size.h,
+        size,
+        yard,
+    );
+    (0..grid.secondary)
+        .flat_map(move |si| {
+            (0..grid.primary).map(move |pi| {
+                let point = wm_icon_point(grid, size, yard, pi, si);
+                (point.x, point.y).into()
+            })
+        })
+        .filter(move |&p| !clip.is_some_and(|rect| rect.overlaps(tile_rect(p, size))))
 }
 
-// Small, opaque strips keep texture storage independent of the client surface height.
-struct Strip {
-    pixels: Vec<u8>,
-    width: i32,
-    height: i32,
-    offset: i32,
+fn free_slot(
+    slots: impl Iterator<Item = Pos>,
+    occupied: impl Iterator<Item = Pos>,
+    fallback: Pos,
+) -> (usize, Pos) {
+    let occupied: std::collections::HashSet<_> = occupied.map(|p| (p.x, p.y)).collect();
+    slots
+        .enumerate()
+        .find(|(_, p)| !occupied.contains(&(p.x, p.y)))
+        .unwrap_or((usize::MAX, fallback))
 }
-impl Strip {
-    fn new(width: i32, height: i32, offset: i32, color: Rgb) -> Self {
-        let mut s = Self {
-            pixels: vec![0; width as usize * height as usize * 4],
-            width,
-            height,
-            offset,
-        };
-        s.rect(offset, 0, width, height, color);
-        s
-    }
-    fn rect(&mut self, x: i32, y: i32, w: i32, h: i32, [r, g, b]: Rgb) {
-        let start = (x - self.offset).clamp(0, self.width);
-        let end = (x.saturating_add(w) - self.offset).clamp(start, self.width);
-        for row in y.max(0)..(y + h).min(self.height) {
-            let begin = ((row * self.width + start) * 4) as usize;
-            for px in self.pixels[begin..begin + ((end - start) * 4) as usize].chunks_exact_mut(4) {
-                px.copy_from_slice(&[r, g, b, 255]);
-            }
-        }
-    }
-    fn bevel(&mut self, x: i32, y: i32, w: i32, h: i32, bg: Rgb) {
-        if w <= 0 || h <= 0 {
-            return;
-        }
-        let (light, dim) = relief_colors(bg);
-        self.rect(x, y, w, h, bg);
-        self.rect(x, y, w - 1, 1, light);
-        self.rect(x, y, 1, h - 1, light);
-        self.rect(x + 1, y + h - 2, w - 2, 1, dim);
-        self.rect(x + w - 2, y + 1, 1, h - 2, dim);
-        self.rect(x, y + h - 1, w, 1, [0; 3]);
-        self.rect(x + w - 1, y, 1, h, [0; 3]);
-    }
-    fn text(&mut self, font: &FontArc, title: &str, x: i32, width: i32, color: Rgb) {
-        if width < 5 {
-            return;
-        }
-        let font = font.as_scaled(14.0);
-        let mut line = Vec::new();
-        let mut advance = 0.;
-        for c in title.chars().filter(|c| !c.is_control()) {
-            let id = font.glyph_id(c);
-            let step = font.h_advance(id);
-            if advance + step > width as f32 {
-                let dots = font.glyph_id('…');
-                while let Some((_, at)) = line.last() {
-                    if *at + font.h_advance(dots) <= width as f32 {
-                        break;
-                    }
-                    line.pop();
-                }
-                if let Some((last, at)) = line.last_mut() {
-                    *last = dots;
-                    advance = *at + font.h_advance(dots);
-                }
-                break;
-            }
-            line.push((id, advance));
-            advance += step;
-        }
-        let left = x as f32 + (width as f32 - advance) * 0.5;
-        let baseline = (TITLE as f32 - font.height()) * 0.5 + font.ascent();
-        for (id, at) in line {
-            let glyph = id.with_scale_and_position(
-                font.scale(),
-                point((left + at).round(), baseline.round()),
-            );
-            if let Some(outline) = font.outline_glyph(glyph) {
-                let bounds = outline.px_bounds();
-                outline.draw(|dx, dy, a| {
-                    let gx = bounds.min.x as i32 + dx as i32;
-                    let gy = bounds.min.y as i32 + dy as i32;
-                    if gx < x
-                        || gx >= x + width
-                        || gx < self.offset
-                        || gx >= self.offset + self.width
-                        || !(0..self.height).contains(&gy)
-                    {
-                        return;
-                    }
-                    let idx = ((gy * self.width + gx - self.offset) * 4) as usize;
-                    for (p, fg) in self.pixels[idx..idx + 3].iter_mut().zip(color) {
-                        *p = (*p as f32 * (1. - a) + fg as f32 * a).round() as u8;
-                    }
-                });
-            }
-        }
-    }
-    fn buffer(self) -> MemoryRenderBuffer {
-        MemoryRenderBuffer::from_slice(
-            &self.pixels,
-            Fourcc::Abgr8888,
-            (self.width, self.height),
-            1,
-            Transform::Normal,
-            None,
-        )
+
+fn compact_icons<'a>(
+    icons: impl Iterator<Item = &'a Miniature>,
+    slots: impl Iterator<Item = Pos>,
+    fallback: Pos,
+) {
+    // Raising windows changes stacking order. Keep the order the user saw in the yard.
+    let mut ordered: Vec<_> = icons
+        .filter_map(|icon| icon.0.get().map(|(rank, _)| (rank, icon)))
+        .collect();
+    ordered.sort_by_key(|(rank, _)| *rank);
+    let mut slots = slots.enumerate();
+    for (_, icon) in ordered {
+        icon.0
+            .set(Some(slots.next().unwrap_or((usize::MAX, fallback))));
     }
 }
 
@@ -339,8 +338,10 @@ struct Appearance {
     offset: i32,
     visible: i32,
     active: bool,
+    owner: bool,
     title: String,
     miniature: bool,
+    app_id: String,
     pressed: Option<Part>,
 }
 struct Bars {
@@ -350,106 +351,285 @@ struct Bars {
     border: MemoryRenderBuffer,
 }
 #[derive(Default)]
-struct Cache(RefCell<Option<Bars>>);
+struct Cache(RefCell<std::collections::HashMap<i32, Bars>>);
 
-impl Bars {
-    fn draw(a: Appearance, theme: &Theme) -> Self {
-        let w = a.width;
-        let fg = if a.active {
-            theme.active_text
-        } else {
-            theme.inactive_text
-        };
-        let bg = if a.active {
-            theme.active
-        } else {
-            theme.inactive
-        };
-        let mut top = Strip::new(
-            a.visible,
-            if a.miniature { TILE } else { TITLE },
-            a.offset,
-            bg,
-        );
-        if a.miniature {
-            top.bevel(0, 0, TILE, TILE, theme.grip);
-            top.bevel(6, 25, 52, 32, bg);
-            top.rect(8, 33, 47, 21, theme.grip);
-            if let Some(font) = &theme.font {
-                top.text(font, &a.title, 3, TILE - 6, [0; 3]);
-            }
-        } else {
-            let left = if w >= TITLE * 3 { TITLE } else { 0 };
-            let right = if w >= TITLE * 2 { TITLE } else { 0 };
-            top.bevel(left, 0, w - left - right, TITLE, bg);
-            if let Some(font) = &theme.font {
-                top.text(font, &a.title, left + 3, w - left - right - 6, fg);
-            }
-            for (x, part, present) in [
-                (0, Part::Miniaturize, left > 0),
-                (w - TITLE, Part::Close, right > 0),
-            ] {
-                if !present {
-                    continue;
-                }
-                let down = a.pressed == Some(part);
-                let ink = if down { [0; 3] } else { fg };
-                top.bevel(x, 0, TITLE, TITLE, if down { [255; 3] } else { bg });
-                let x = x + (TITLE - 10) / 2 + i32::from(down);
-                let y = (TITLE - 10) / 2 + i32::from(down);
-                // Ten-pixel button masks from PRED_CLOSE_XPM and PRED_ICONIFY_XPM.
-                for j in 0..10 {
-                    if part == Part::Close {
-                        top.rect(x + j, y + j, 1, 1, ink);
-                        top.rect(x + 9 - j, y + j, 1, 1, ink);
-                    } else if j < 3 || j == 9 {
-                        top.rect(x, y + j, 10, 1, ink);
-                    } else {
-                        top.rect(x, y + j, 1, 1, ink);
-                        top.rect(x + 9, y + j, 1, 1, ink);
-                    }
-                }
+pub fn reset_cache(window: &Window) {
+    if let Some(cache) = window.user_data().get::<Cache>() {
+        cache.0.borrow_mut().clear();
+    }
+}
+
+// TS_NEW tints both opaque XPM colours with the title foreground. The
+// transparency mask is unchanged, including the thicker edges of the X.
+fn mask(key: &str, colors: usize, transparent: u8) -> [u16; 10] {
+    let xpm = include_str!("../../../src/def_pixmaps.h")
+        .split_once(key)
+        .unwrap()
+        .1;
+    let mut rows = xpm
+        .lines()
+        .filter_map(|s| s.split('"').nth(1))
+        .skip(colors + 1);
+    std::array::from_fn(|_| {
+        rows.next()
+            .unwrap()
+            .bytes()
+            .enumerate()
+            .fold(0, |bits, (i, b)| bits | (u16::from(b != transparent) << i))
+    })
+}
+
+fn draw_button(top: &mut Strip, left: i32, part: Part, down: bool, fg: Rgb) {
+    use std::sync::LazyLock;
+    static CLOSE: LazyLock<[u16; 10]> = LazyLock::new(|| mask("PRED_CLOSE_XPM", 3, b'X'));
+    static MINI: LazyLock<[u16; 10]> = LazyLock::new(|| mask("PRED_ICONIFY_XPM", 2, b'#'));
+    let rows = if part == Part::Close { &*CLOSE } else { &*MINI };
+    if down {
+        top.rect(left, BORDER, TITLE, TITLE, [0; 3]);
+        top.rect(left + 1, BORDER + 1, TITLE - 2, TITLE - 2, [255; 3]);
+    }
+    let ink = if down { [0; 3] } else { fg };
+    let offset = (TITLE - 10) / 2 + i32::from(down);
+    for (y, row) in rows.iter().enumerate() {
+        for x in 0..10 {
+            if row & (1 << x) != 0 {
+                top.rect(left + offset + x, BORDER + offset + y as i32, 1, 1, ink);
             }
         }
-        let mut grip = Strip::new(a.visible, GRIP, a.offset, theme.grip);
-        grip.bevel(0, 0, w, GRIP, theme.grip);
-        let corner = ((w - 20) / 2).clamp(0, 28);
+    }
+}
+
+impl Theme {
+    pub(crate) fn texture(&self, key: &str, w: i32, h: i32) -> Option<Strip> {
+        let texture = self.textures.get(key);
+        if texture
+            .array()
+            .first()?
+            .string()?
+            .eq_ignore_ascii_case("solid")
+        {
+            return None;
+        }
+        wmaker_wayland::background::Background::preview_with_defaults(
+            texture,
+            w,
+            h,
+            0,
+            &self.textures,
+        )
+    }
+    fn edge(&self, a: &Appearance) -> Rgb {
+        if a.active {
+            self.focused_border
+        } else {
+            self.border
+        }
+    }
+}
+fn draw_title(top: &mut Strip, a: &Appearance, theme: &Theme) {
+    let layout = Layout::new(a.width);
+    let (bg, fg, key) = if a.active {
+        (theme.active, theme.active_text, "FTitleBack")
+    } else if a.owner {
+        (theme.owner, theme.owner_text, "PTitleBack")
+    } else {
+        (theme.inactive, theme.inactive_text, "UTitleBack")
+    };
+    let sample = theme.texture(key, layout.core + 1, TITLE);
+    let mut segment = |left: i32, width: i32| {
+        if let Some(color) = &sample {
+            // renderTexture slices one continuous texture, then bevels each
+            // part. Use unclipped coordinates across output boundaries.
+            let start = left.max(a.offset);
+            let end = (left + width).min(a.offset + a.visible);
+            for y in 0..TITLE {
+                for x in start..end {
+                    let rgb = bevel_rs::port::raised2(
+                        color.rgb(x - BORDER, y).unwrap_or(bg),
+                        (x - left) as u32,
+                        y as u32,
+                        width as u32,
+                        TITLE as u32,
+                    );
+                    top.rect(x, BORDER + y, 1, 1, rgb);
+                }
+            }
+        } else {
+            top.bevel(left, BORDER, width, TITLE, bg);
+        }
+    };
+    let width = layout.title_end - layout.title_start;
+    segment(layout.title_start, width);
+    for (x, _) in layout.buttons() {
+        segment(x, TITLE);
+    }
+    if let Some(font) = &theme.font {
+        let shift = if theme.justify == 1 {
+            (width - 12 - wmaker_wayland::widgets::text_width(font, &a.title, theme.font_px)).max(0)
+        } else {
+            0
+        };
+        top.label_px(
+            font,
+            &a.title,
+            (layout.title_start + 6 + shift, BORDER + 4),
+            width - 12,
+            fg,
+            theme.justify == 0,
+            theme.font_px,
+        );
+    }
+    for (x, part) in layout.buttons() {
+        draw_button(top, x, part, a.pressed == Some(part), fg);
+    }
+    top.rect(a.width - BORDER, 0, BORDER, TOP, theme.edge(a));
+}
+
+fn draw_grip(grip: &mut Strip, a: &Appearance, theme: &Theme) {
+    let layout = Layout::new(a.width);
+    let w = layout.core;
+    let marks = [layout.corner, w - layout.corner - 2];
+    if let Some(color) = theme.texture("ResizebarBack", w, GRIP) {
+        for y in 0..GRIP {
+            for x in a.offset.max(BORDER)..(a.offset + a.visible).min(w + BORDER) {
+                let pos = x - BORDER;
+                let mut rgb = color.rgb(pos, y).unwrap_or(theme.grip);
+                if y == 0 || y >= 2 && marks.contains(&pos) {
+                    rgb = rgb.map(|v| v.saturating_sub(40));
+                }
+                if y == 1 || y >= 2 && marks.contains(&(pos - 1)) {
+                    rgb = rgb.map(|v| v.saturating_add(80));
+                }
+                grip.rect(x, y, 1, 1, rgb);
+            }
+        }
+    } else {
+        // SHADOW_RESIZEBAR is off by default. Only the two top rows
+        // and handle dividers have relief, not the entire rectangle.
         let (light, dim) = relief_colors(theme.grip);
-        for x in [corner, w - corner - 1] {
-            grip.rect(x, 1, 1, GRIP - 2, dim);
-            grip.rect(x + 1, 1, 1, GRIP - 2, light);
+        grip.rect(BORDER, 0, w, 1, dim);
+        grip.rect(BORDER, 1, w, 1, light);
+        grip.rect(BORDER, 2, w, GRIP - 2, theme.grip);
+        for x in marks {
+            grip.rect(BORDER + x, 2, 1, GRIP - 2, dim);
+            grip.rect(BORDER + x + 1, 2, 1, GRIP - 2, light);
+        }
+        grip.rect(0, 0, BORDER, BOTTOM, theme.edge(a));
+        grip.rect(a.width - BORDER, 0, BORDER, BOTTOM, theme.edge(a));
+    }
+}
+
+impl Bars {
+    fn draw(a: Appearance, prefs: &crate::preferences::Preferences, density: i32) -> Self {
+        let theme = &prefs.frame;
+        let w = a.width;
+        let edge = theme.edge(&a);
+        let top = if a.miniature {
+            let mut tile = prefs.texture.icon_tile(w, density, false);
+            let style = &prefs.icon_font;
+            let height = ((style.px * 1.25).ceil() as i32).min(w - 4);
+            let d = (w - height).min(48 * w / 64);
+            let x = (w - d) / 2;
+            let y = height + (w - height - d) / 2;
+            if !prefs.icons.draw(&a.app_id, true, &mut tile, (x, y, d)) {
+                tile.xpm(
+                    include_str!("../../../WindowMaker/Icons/defaultAppIcon.xpm"),
+                    x,
+                    y,
+                    (d, d),
+                );
+            }
+            let back = prefs.icon_title_back;
+            let (light, dim) = wmaker_wayland::widgets::relief_colors(back);
+            tile.rect(0, 0, w, height + 1, back);
+            tile.rect(0, 0, w, 1, light);
+            tile.rect(0, 0, 1, height + 2, light);
+            tile.rect(w - 1, 0, 1, height + 2, dim);
+            if let Some(font) = &style.font {
+                tile.label_px(font, &a.title, (2, 1), w - 4, style.color, true, style.px);
+            }
+            tile.horizontal_slice(a.offset, a.visible)
+        } else {
+            let mut top = Strip::scaled(a.visible, TOP, a.offset, edge, density);
+            draw_title(&mut top, &a, theme);
+            top
+        };
+        let mut grip = Strip::scaled(a.visible, BOTTOM, a.offset, edge, density);
+        if !a.miniature {
+            draw_grip(&mut grip, &a, theme);
         }
         Self {
             appearance: a,
             title: top.buffer(),
             grip: grip.buffer(),
-            border: Strip::new(1, 1, 0, [0; 3]).buffer(),
+            border: Strip::new(1, 1, 0, edge).buffer(),
         }
     }
 }
 
 smithay::backend::renderer::element::render_elements! {
-    pub FrameElement<=GlesRenderer>;
-    Surface=WaylandSurfaceRenderElement<GlesRenderer>,
-    Bar=MemoryRenderBufferRenderElement<GlesRenderer>,
+    pub FrameElement<R> where R: ImportAll + ImportMem;
+    Surface=WaylandSurfaceRenderElement<R>,
+    Bar=MemoryRenderBufferRenderElement<R>,
 }
 
-pub fn elements(
+pub fn elements<R: ImportAll + ImportMem>(
     state: &WindowMaker,
-    renderer: &mut GlesRenderer,
+    renderer: &mut R,
     output: Rect,
-) -> Result<Vec<FrameElement>, smithay::backend::renderer::gles::GlesError> {
+) -> Result<Vec<FrameElement<R>>, R::Error>
+where
+    R::TextureId: Send + Clone + 'static,
+{
+    let scale = state.preferences.scale;
     let mut result = Vec::new();
+    state.render_menu(renderer, output, &mut result)?;
+    if let Some(rect) = state.snap_preview {
+        let edge = Strip::new(1, 1, 0, [255; 3]).buffer();
+        let pos = rect.loc - output.loc;
+        let (w, h) = (rect.size.w, rect.size.h);
+        for (x, y, width, height) in [
+            (0, 0, w, 2),
+            (0, h - 2, w, 2),
+            (0, 0, 2, h),
+            (w - 2, 0, 2, h),
+        ] {
+            result.push(
+                MemoryRenderBufferRenderElement::from_buffer(
+                    renderer,
+                    (f64::from(pos.x + x) * scale, f64::from(pos.y + y) * scale),
+                    &edge,
+                    None,
+                    Some(Rect::from_size((1, 1).into()).to_f64()),
+                    Some((width, height).into()),
+                    Kind::Unspecified,
+                )?
+                .into(),
+            );
+        }
+    }
+    let owner = state.space.elements().find_map(|w| {
+        let top = w.toplevel()?;
+        if top.current_state().states.contains(State::Activated) {
+            top.parent()
+        } else {
+            None
+        }
+    });
     for window in state.space.elements().rev().filter(|w| mapped(w)) {
         let client = state.space.element_geometry(window).unwrap();
         let top = window.toplevel().unwrap();
         let miniature = mini(window);
-        if miniature.is_none() {
-            let origin = (client.loc - window.geometry().loc - output.loc).to_physical(1);
-            result.extend(window.render_elements::<FrameElement>(
+        if miniature.is_some() && state.preferences.disable_miniwindows {
+            continue;
+        }
+        if miniature.is_none() && !shaded(window) {
+            let origin =
+                (client.loc - window.geometry().loc - output.loc).to_physical_precise_round(scale);
+            result.extend(window.render_elements::<FrameElement<R>>(
                 renderer,
                 origin,
-                1.0.into(),
+                scale.into(),
                 1.0,
             ));
             if !decorated(top) {
@@ -457,53 +637,73 @@ pub fn elements(
             }
         }
         let outer = miniature
-            .map(tile_rect)
+            .map(|loc| tile_rect(loc, state.preferences.icon_size))
             .unwrap_or_else(|| outer_rect(client));
         let Some(clip) = outer.intersection(output) else {
             continue;
         };
         let pos = outer.loc - output.loc;
-        let title = with_states(top.wl_surface(), |s| {
-            s.data_map
+        let (title, app_id) = with_states(top.wl_surface(), |s| {
+            let meta = s
+                .data_map
                 .get::<XdgToplevelSurfaceData>()
                 .unwrap()
                 .lock()
-                .unwrap()
-                .title
-                .clone()
-                .unwrap_or_default()
+                .unwrap();
+            (
+                meta.title.clone().unwrap_or_default(),
+                meta.app_id.clone().unwrap_or_default(),
+            )
         });
         let appearance = Appearance {
             title,
+            app_id,
             width: outer.size.w,
             offset: clip.loc.x - outer.loc.x,
             visible: clip.size.w,
+            owner: owner.as_ref() == Some(top.wl_surface()),
             active: top.current_state().states.contains(State::Activated),
             miniature: miniature.is_some(),
             pressed: state
                 .pressed_frame
                 .as_ref()
                 .filter(|(w, _)| w == window)
-                .map(|(_, p)| *p),
+                .map(|(_, p)| *p)
+                .filter(|&part| {
+                    state.seat.get_pointer().is_some_and(|pointer| {
+                        hit(client, pointer.current_location().to_i32_floor()) == Some(part)
+                    })
+                }),
         };
         window.user_data().insert_if_missing(Cache::default);
         let mut cache = window.user_data().get::<Cache>().unwrap().0.borrow_mut();
-        if cache.as_ref().is_none_or(|c| c.appearance != appearance) {
-            *cache = Some(Bars::draw(appearance, &state.preferences.frame));
-        }
-        let bars = cache.as_ref().unwrap();
+        // The clipped title segments of a straddling window differ per monitor.
+        let bars = match cache.entry(output.loc.x) {
+            std::collections::hash_map::Entry::Occupied(entry)
+                if entry.get().appearance == appearance =>
+            {
+                entry.into_mut()
+            }
+            entry => entry
+                .insert_entry(Bars::draw(
+                    appearance,
+                    &state.preferences,
+                    scale.ceil() as i32,
+                ))
+                .into_mut(),
+        };
         let mut insert = |dx: i32,
                           dy: i32,
                           buf: &MemoryRenderBuffer,
                           size: Option<Size<i32, Logical>>|
-         -> Result<(), smithay::backend::renderer::gles::GlesError> {
+         -> Result<(), R::Error> {
             result.push(
                 MemoryRenderBufferRenderElement::from_buffer(
                     renderer,
-                    ((pos.x + dx) as f64, (pos.y + dy) as f64),
+                    ((pos.x + dx) as f64 * scale, (pos.y + dy) as f64 * scale),
                     buf,
                     None,
-                    None,
+                    size.map(|_| Rect::from_size((1, 1).into()).to_f64()),
                     size,
                     Kind::Unspecified,
                 )?
@@ -512,17 +712,37 @@ pub fn elements(
             Ok(())
         };
         insert(bars.appearance.offset, 0, &bars.title, None)?;
-        if miniature.is_none() {
+        if miniature.is_none() && !shaded(window) {
             insert(
                 bars.appearance.offset,
-                outer.size.h - GRIP,
+                outer.size.h - BOTTOM,
                 &bars.grip,
                 None,
             )?;
             for x in [0, outer.size.w - 1] {
-                insert(x, TITLE, &bars.border, Some((1, client.size.h).into()))?;
+                insert(x, TOP, &bars.border, Some((1, client.size.h).into()))?;
             }
         }
+    }
+    state.render_tiles(renderer, output, &mut result)?;
+    let pixels = output.size.to_physical_precise_round(scale);
+    if let Some(bg) = state
+        .preferences
+        .texture
+        .image(state.workspace, pixels.w, pixels.h)
+    {
+        result.push(
+            MemoryRenderBufferRenderElement::from_buffer(
+                renderer,
+                (0., 0.),
+                &bg,
+                None,
+                Some(Rectangle::from_size(pixels.to_logical(1)).to_f64()),
+                Some(output.size),
+                Kind::Unspecified,
+            )?
+            .into(),
+        );
     }
     Ok(result)
 }
@@ -530,6 +750,49 @@ pub fn elements(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn moving_a_miniature_reuses_the_first_hole_in_the_destination() {
+        let output = Rect::new((0, 0).into(), (257, 128).into());
+        let occupied = [(0, 64).into(), (128, 64).into()];
+        let slot = free_slot(
+            icon_slots(output, 64, 0, None),
+            occupied.into_iter(),
+            output.loc,
+        );
+        assert_eq!(slot, (1, (64, 64).into()));
+    }
+
+    #[test]
+    fn rearranging_after_restore_keeps_yard_order_and_skips_the_clip() {
+        use yard_rs::port::{RIGHT, TOP, VERTICAL};
+        let first = Miniature(Cell::new(Some((0, (0, 64).into()))));
+        let restored = Miniature::default();
+        let last = Miniature(Cell::new(Some((2, (128, 64).into()))));
+        let area = Rect::new((32, 0).into(), (96, 64).into());
+        let clip = tile_rect((96, 0).into(), 32);
+        let slots = icon_slots(area, 32, RIGHT | TOP | VERTICAL, Some(clip));
+        compact_icons([&last, &restored, &first].into_iter(), slots, area.loc);
+        assert_eq!(first.0.get(), Some((0, (96, 32).into())));
+        assert_eq!(last.0.get(), Some((1, (64, 0).into())));
+        assert_eq!(restored.0.get(), None);
+    }
+
+    #[test]
+    fn a_minimized_window_survives_a_tiny_output_and_reappears_on_resize() {
+        let tiny = Rect::new((0, 0).into(), (32, 16).into());
+        let slots = icon_slots(tiny, 64, 0, None);
+        let slot = free_slot(slots, std::iter::empty(), tiny.loc);
+        assert_eq!(slot, (usize::MAX, tiny.loc));
+        let icon = Miniature(Cell::new(Some(slot)));
+        let larger = Rect::new((0, 0).into(), (128, 128).into());
+        compact_icons(
+            std::iter::once(&icon),
+            icon_slots(larger, 64, 0, None),
+            larger.loc,
+        );
+        assert_eq!(icon.0.get(), Some((0, (0, 64).into())));
+    }
 
     #[test]
     fn solid_relief_matches_window_maker() {
@@ -544,8 +807,8 @@ mod tests {
         assert_eq!(client_rect(outer_rect(client)), client);
         for (pos, part) in [
             ((24, 57), None),
-            ((23, 34), None),
-            ((24, 35), Some(Part::Miniaturize)),
+            ((23, 30), None),
+            ((24, 32), Some(Part::Miniaturize)),
             ((180, 45), Some(Part::Title)),
             ((343, 45), Some(Part::Close)),
             ((23, 64), Some(Part::Resize(ResizeEdge::LEFT))),
@@ -553,15 +816,168 @@ mod tests {
             ((24, 237), Some(Part::Resize(ResizeEdge::BOTTOM_LEFT))),
             ((180, 237), Some(Part::Resize(ResizeEdge::BOTTOM))),
             ((343, 237), Some(Part::Resize(ResizeEdge::BOTTOM_RIGHT))),
-            ((180, 245), None),
+            ((180, 246), None),
         ] {
             assert_eq!(hit(client, pos.into()), part);
         }
     }
 
+    fn fixture() -> (Appearance, Theme) {
+        let appearance = Appearance {
+            width: 441,
+            visible: 441,
+            offset: 0,
+            active: true,
+            owner: false,
+            title: String::new(),
+            miniature: false,
+            app_id: String::new(),
+            pressed: None,
+        };
+        let theme = Theme {
+            textures: crate::plist::Value::Empty,
+            border: [0; 3],
+            focused_border: [0; 3],
+            owner: [102; 3],
+            owner_text: [255; 3],
+            active: [0; 3],
+            inactive: [170; 3],
+            active_text: [255; 3],
+            inactive_text: [0; 3],
+            grip: [170; 3],
+            font: None,
+            font_px: 12.,
+            justify: 0,
+        };
+        (appearance, theme)
+    }
+
+    fn pixels(a: &Appearance, style: &Theme, density: i32) -> Vec<u32> {
+        let mut result = Vec::new();
+        for height in [TOP, BOTTOM] {
+            let mut strip = Strip::scaled(a.visible, height, a.offset, style.edge(a), density);
+            if height == TOP {
+                draw_title(&mut strip, a, style);
+            } else {
+                draw_grip(&mut strip, a, style);
+            }
+            let mut bytes = vec![0; (height * a.visible * density * density * 4) as usize];
+            strip.copy_xrgb(&mut bytes);
+            result.extend(
+                bytes
+                    .chunks_exact(4)
+                    .map(|p| u32::from_ne_bytes(p.try_into().unwrap())),
+            );
+        }
+        result
+    }
+
+    #[test]
+    fn classic_xterm_frame_pixels_and_scaled_buttons() {
+        // 439x238 xterm at +270+200, default TS_NEW on X11.
+        let (mut a, style) = fixture();
+        let client = Rect::new((271, 226).into(), (439, 238).into());
+        assert_eq!(
+            outer_rect(client),
+            Rect::new((270, 200).into(), (441, 273).into())
+        );
+        for density in [1, 2] {
+            let image = pixels(&a, &style, density);
+            let sample = |x: i32, y: i32| image[((y * a.width * density + x) * density) as usize];
+            for (x, y, c) in [
+                (0, 0, 0),
+                (1, 1, 182),
+                (24, 2, 97),
+                (25, 1, 0),
+                (26, 1, 182),
+                (414, 2, 97),
+                (415, 2, 0),
+                (416, 2, 182),
+                (439, 2, 97),
+                (440, 1, 0),
+                (28, 24, 97),
+                (28, 25, 0),
+                (8, 8, 255),
+                (9, 10, 255),
+                (9, 11, 0),
+                (17, 17, 255),
+                (423, 8, 255),
+                (424, 8, 255),
+                (425, 8, 0),
+                (426, 12, 255),
+                (429, 12, 255),
+                (14, 26, 85),
+                (14, 27, 255),
+                (28, 28, 170),
+                (29, 28, 85),
+                (30, 28, 255),
+                (410, 33, 85),
+                (411, 33, 255),
+                (439, 33, 170),
+                (439, 34, 0),
+            ] {
+                assert_eq!(
+                    sample(x, y),
+                    u32::from_be_bytes([255, c, c, c]),
+                    "({x}, {y}) at {density}x"
+                );
+            }
+        }
+        a.pressed = Some(Part::Close);
+        let down = pixels(&a, &style, 1);
+        assert_eq!(down[441 + 416], 0xff000000);
+        assert_eq!(down[8 * 441 + 423], 0xffffffff);
+        assert_eq!(down[9 * 441 + 424], 0xff000000);
+    }
+
+    #[test]
+    fn clipped_gradients_match_the_full_title_buttons_and_grip() {
+        let (mut a, mut style) = fixture();
+        for kind in ["hgradient", "vgradient", "dgradient", "mhgradient,black"] {
+            style.textures = crate::plist::parse(&format!(
+                "{{ FTitleBack=({kind},red,blue);ResizebarBack=({kind},red,blue); }}"
+            ))
+            .unwrap();
+            assert!(style.texture("FTitleBack", a.width, TITLE).is_some());
+            a.visible = a.width;
+            a.offset = 0;
+            let full = pixels(&a, &style, 1);
+            for (offset, visible) in [(0, 23), (18, 54), (292, 145), (425, 16)] {
+                a.offset = offset;
+                a.visible = visible;
+                let clipped = pixels(&a, &style, 1);
+                for (row, part) in full
+                    .chunks_exact(a.width as usize)
+                    .zip(clipped.chunks_exact(visible as usize))
+                {
+                    assert_eq!(&row[offset as usize..(offset + visible) as usize], part);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn button_hits_follow_the_visible_rectangles_and_width_thresholds() {
+        for width in [49, 50, 99, 100, 439] {
+            let client = Rect::new((1, TOP).into(), (width, 10).into());
+            for x in 0..width + 2 {
+                let expected = if width >= 100 && (1..=25).contains(&x) {
+                    Part::Miniaturize
+                } else if width >= 50 && (width - 23..=width).contains(&x) {
+                    Part::Close
+                } else {
+                    Part::Title
+                };
+                assert_eq!(hit(client, (x, 0).into()), Some(Part::Title));
+                assert_eq!(hit(client, (x, 1).into()), Some(expected));
+                assert_eq!(hit(client, (x, 25).into()), Some(expected));
+            }
+        }
+    }
+
     #[test]
     fn narrow_title_bar_only_offers_visible_buttons() {
-        let client = Rect::new((0, TITLE).into(), (16, 8).into());
+        let client = Rect::new((0, TOP).into(), (16, 8).into());
         assert_eq!(hit(client, (0, 0).into()), Some(Part::Title));
         assert_eq!(hit(client, (15, 0).into()), Some(Part::Title));
     }

@@ -14,7 +14,7 @@ lib_LTLIBRARIES = libwraster.la
 
 libwraster_la_LDFLAGS = -version-info @WRASTER_VERSION@
 
-CLEANFILES = wraster.h wraster-color.s
+CLEANFILES = wraster.h wraster-color.s wraster-gradient.s wraster-alpha.s wraster-transform.s wraster-scale.s wraster-blur.s wraster-bevel.s
 EXTRA_DIST += wraster.h.in
 
 if HAVE_LD_VERSION_SCRIPT
@@ -92,13 +92,49 @@ AM_CFLAGS = @MAGICKFLAGS@
 # Let libtool assemble the same position-independent Rust code for its shared
 # and static libraries. Both keep the public struct-based C entry points.
 color_dir = $(top_srcdir)/rust/color-rs
-nodist_libwraster_la_SOURCES = wraster-color.s
+nodist_libwraster_la_SOURCES = wraster-color.s wraster-gradient.s wraster-alpha.s wraster-transform.s wraster-scale.s wraster-blur.s wraster-bevel.s
 wraster-color.s: $(color_dir)/src/lib.rs $(color_dir)/src/port.rs
 	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name color_rs --crate-type=lib \
 	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=asm \
 	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(color_dir)/src/lib.rs
 
-AM_CPPFLAGS = -I$(color_dir)/include $(DFLAGS) @HEADER_SEARCH_PATH@
+gradient_dir = $(top_srcdir)/rust/gradient-rs
+wraster-gradient.s: $(gradient_dir)/src/lib.rs $(gradient_dir)/src/port.rs
+	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name gradient_rs --crate-type=lib \
+	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=asm \
+	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(gradient_dir)/src/lib.rs
+
+scale_dir = $(top_srcdir)/rust/scale-rs
+wraster-scale.s: $(scale_dir)/src/lib.rs $(scale_dir)/src/port.rs
+	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name scale_rs --crate-type=lib \
+	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=asm \
+	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(scale_dir)/src/lib.rs
+
+blur_dir = $(top_srcdir)/rust/blur-rs
+wraster-blur.s: $(blur_dir)/src/lib.rs $(blur_dir)/src/port.rs
+	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name blur_rs --crate-type=lib \
+	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=asm \
+	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(blur_dir)/src/lib.rs
+
+bevel_dir = $(top_srcdir)/rust/bevel-rs
+wraster-bevel.s: $(bevel_dir)/src/lib.rs $(bevel_dir)/src/port.rs
+	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name bevel_rs --crate-type=lib \
+	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=asm \
+	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(bevel_dir)/src/lib.rs
+
+alpha_dir = $(top_srcdir)/rust/alpha-rs
+wraster-alpha.s: $(alpha_dir)/src/lib.rs $(alpha_dir)/src/port.rs
+	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name alpha_rs --crate-type=lib \
+	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=asm \
+	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(alpha_dir)/src/lib.rs
+
+transform_dir = $(top_srcdir)/rust/transform-rs
+wraster-transform.s: $(transform_dir)/src/lib.rs $(transform_dir)/src/port.rs
+	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name transform_rs --crate-type=lib \
+	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=asm \
+	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(transform_dir)/src/lib.rs
+
+AM_CPPFLAGS = -I$(bevel_dir)/include -I$(scale_dir)/include -I$(blur_dir)/include -I$(transform_dir)/include -I$(alpha_dir)/include -I$(gradient_dir)/include -I$(color_dir)/include $(DFLAGS) @HEADER_SEARCH_PATH@
 
 libwraster_la_LIBADD = @LIBRARY_SEARCH_PATH@ @GFXLIBS@ @MAGICKLIBS@ @XLIBS@ @LIBXMU@ -lm
 

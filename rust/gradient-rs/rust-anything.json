@@ -1,0 +1,69 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../../migration/reference/gradient",
+  "unit": "gradient.c",
+  "language": "c",
+  "kind": "c-abi",
+  "crate_name": "gradient-rs",
+  "exports": [
+    {
+      "name": "wr_gradient",
+      "file": "gradient.c",
+      "line": 69,
+      "params": [
+        {
+          "name": "pixels",
+          "ts_type": "buffer",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned char*"
+        },
+        {
+          "name": "len",
+          "ts_type": "len:0",
+          "optional": false,
+          "rest": false,
+          "native_type": "size_t"
+        },
+        {
+          "name": "width",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "vertical",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "from",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "to",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "unsigned int",
+      "prototype": "unsigned int wr_gradient(unsigned char *pixels, size_t len, unsigned int width, unsigned int vertical, unsigned int from, unsigned int to)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "replace"
+}

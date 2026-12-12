@@ -8,13 +8,185 @@ use smithay::{
         MotionEvent, PointerGrab, PointerInnerHandle, RelativeMotionEvent,
     },
     reexports::wayland_server::protocol::wl_surface::WlSurface,
-    utils::{Logical, Point},
+    utils::{Logical, Point, Rectangle},
+    wayland::{compositor::with_states, shell::xdg::SurfaceCachedState},
 };
+
+type Rect = Rectangle<i32, Logical>;
+
+pub struct Snapping {
+    pub edge: i32,
+    pub corner: i32,
+    pub maximize: bool,
+}
+
+impl Snapping {
+    fn preview(&self, output: Rect, area: Rect, pointer: Point<i32, Logical>) -> Option<Rect> {
+        use snap_rs::port::{wm_snap_direction, wm_snap_rect, NONE};
+        if !output.contains(pointer) || area.size.w < 2 || area.size.h < 2 {
+            return None;
+        }
+        let local = pointer - output.loc;
+        let direction = wm_snap_direction(
+            local.x,
+            local.y,
+            output.size.w,
+            output.size.h,
+            self.edge,
+            self.corner,
+        );
+        if direction == NONE {
+            return None;
+        }
+        let r = wm_snap_rect(
+            direction,
+            area.loc.x,
+            area.loc.y,
+            area.size.w as u32,
+            area.size.h as u32,
+            self.maximize.into(),
+        );
+        Some(Rect::new(
+            (r.x, r.y).into(),
+            (r.width as i32, r.height as i32).into(),
+        ))
+    }
+}
 
 pub struct MoveSurfaceGrab {
     pub start_data: PointerGrabStartData<WindowMaker>,
     pub window: Window,
     pub initial_window_location: Point<i32, Logical>,
+}
+
+fn resist(
+    requested: Rect,
+    actual: Rect,
+    delta: Point<i32, Logical>,
+    area: Rect,
+    neighbors: &[Rect],
+    resistance: i32,
+    attract: bool,
+) -> Point<i32, Logical> {
+    use resistance_rs::{port::wm_resist_axis, AxisEdges};
+    let axis = |horizontal: bool| {
+        let bounds = |r: Rect| {
+            if horizontal {
+                (r.loc.x, r.size.w, r.loc.y, r.loc.y + r.size.h)
+            } else {
+                (r.loc.y, r.size.h, r.loc.x, r.loc.x + r.size.w)
+            }
+        };
+        let (start, len, _, _) = bounds(area);
+        let (current, _, low, high) = bounds(actual);
+        let (wanted, length, _, _) = bounds(requested);
+        let change = if horizontal { delta.x } else { delta.y };
+        let mut edges = AxisEdges {
+            start_before: start,
+            start_after: start + len + resistance,
+            end_before: start - resistance,
+            end_after: start + len,
+        };
+        for &r in neighbors {
+            let (before, w, bottom, top) = bounds(r);
+            if bottom >= high || top <= low {
+                continue;
+            }
+            let after = before + w;
+            if after <= current && (attract || (change < 0 && current <= after + 1)) {
+                edges.start_before = edges.start_before.max(after);
+            } else if after > current && attract {
+                edges.start_after = edges.start_after.min(after);
+            }
+            if before >= current + length
+                && (attract || (change > 0 && current + length >= before - 1))
+            {
+                edges.end_after = edges.end_after.min(before);
+            } else if before < current + length && attract {
+                edges.end_before = edges.end_before.max(before);
+            }
+        }
+        wm_resist_axis(
+            wanted,
+            length,
+            current,
+            change,
+            edges,
+            resistance,
+            attract.into(),
+        )
+    };
+    (axis(true), axis(false)).into()
+}
+
+fn bounds(data: &WindowMaker, w: &Window) -> Option<Rect> {
+    let r = data.space.element_geometry(w)?;
+    if crate::frame::decorated(w.toplevel()?) {
+        let mut frame = crate::frame::outer_rect(r);
+        if crate::frame::shaded(w) {
+            frame.size.h = r.loc.y - frame.loc.y;
+        }
+        Some(frame)
+    } else {
+        Some(r)
+    }
+}
+
+impl MoveSurfaceGrab {
+    fn preview(&self, data: &WindowMaker, event: &MotionEvent) -> Option<Rect> {
+        let snapping = data.preferences.snapping.as_ref()?;
+        if data.classic || crate::frame::shaded(&self.window) {
+            return None;
+        }
+        let output = data.output_at(event.location.to_i32_floor());
+        let outer = snapping.preview(
+            output,
+            data.work_area(output),
+            event.location.to_i32_floor(),
+        )?;
+        let top = self.window.toplevel()?;
+        let size = if crate::frame::decorated(top) {
+            crate::frame::client_rect(outer).size
+        } else {
+            outer.size
+        };
+        with_states(top.wl_surface(), |states| {
+            let mut guard = states.cached_state.get::<SurfaceCachedState>();
+            let state = guard.current();
+            let min = state.min_size;
+            let max = state.max_size;
+            (size.w >= min.w
+                && size.h >= min.h
+                && (max.w == 0 || size.w <= max.w)
+                && (max.h == 0 || size.h <= max.h))
+                .then_some(outer)
+        })
+    }
+
+    fn snap(&self, data: &mut WindowMaker, outer: Rect) {
+        use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State;
+        let Some(top) = self.window.toplevel() else {
+            return;
+        };
+        if data.space.element_location(&self.window).is_none() {
+            return;
+        }
+        let output = data.output_for(outer);
+        if outer == data.work_area(output) {
+            data.space
+                .map_element(self.window.clone(), self.initial_window_location, false);
+            data.expand_on(top, State::Maximized, true, Some(output));
+        } else {
+            let rect = if crate::frame::decorated(top) {
+                crate::frame::client_rect(outer)
+            } else {
+                outer
+            };
+            data.space.map_element(self.window.clone(), rect.loc, true);
+            top.with_pending_state(|s| s.size = Some(rect.size));
+            top.send_pending_configure();
+        }
+    }
 }
 
 impl PointerGrab<WindowMaker> for MoveSurfaceGrab {
@@ -25,13 +197,40 @@ impl PointerGrab<WindowMaker> for MoveSurfaceGrab {
         _focus: Option<(WlSurface, Point<f64, Logical>)>,
         event: &MotionEvent,
     ) {
-        // While the grab is active, no client has pointer focus
+        let step = event.location.to_i32_round() - handle.current_location().to_i32_round();
         handle.motion(data, None, event);
-
+        data.snap_preview = self.preview(data, event);
         let delta = event.location - self.start_data.location;
-        let new_location = self.initial_window_location.to_f64() + delta;
-        data.space
-            .map_element(self.window.clone(), new_location.to_i32_round(), true);
+        let mut location = (self.initial_window_location.to_f64() + delta).to_i32_round();
+        let r = data.preferences.resistance;
+        if r > 0 && !data.classic {
+            let Some(frame) = bounds(data, &self.window) else {
+                return;
+            };
+            let offset = self
+                .window
+                .toplevel()
+                .filter(|t| crate::frame::decorated(t))
+                .map_or(Point::default(), |_| {
+                    crate::frame::client_rect(frame).loc - frame.loc
+                });
+            let neighbors: Vec<_> = data
+                .space
+                .elements()
+                .filter(|w| **w != self.window && crate::frame::shown(w))
+                .filter_map(|w| bounds(data, w))
+                .collect();
+            location = resist(
+                Rect::new(location - offset, frame.size),
+                frame,
+                step,
+                data.work_area(data.output_at(event.location.to_i32_floor())),
+                &neighbors,
+                r,
+                data.preferences.attraction,
+            ) + offset;
+        }
+        data.space.map_element(self.window.clone(), location, true);
     }
 
     fn relative_motion(
@@ -52,12 +251,10 @@ impl PointerGrab<WindowMaker> for MoveSurfaceGrab {
     ) {
         handle.button(data, event);
 
-        // The button is a button code as defined in the
-        // Linux kernel's linux/input-event-codes.h header file, e.g. BTN_LEFT.
-        const BTN_LEFT: u32 = 0x110;
-
-        if !handle.current_pressed().contains(&BTN_LEFT) {
-            // No more buttons are pressed, release the grab.
+        if !handle.current_pressed().contains(&self.start_data.button) {
+            if let Some(rect) = data.snap_preview.take() {
+                self.snap(data, rect);
+            }
             handle.unset_grab(self, data, event.serial, event.time, true);
         }
     }
@@ -151,5 +348,76 @@ impl PointerGrab<WindowMaker> for MoveSurfaceGrab {
         &self.start_data
     }
 
-    fn unset(&mut self, _data: &mut WindowMaker) {}
+    fn unset(&mut self, data: &mut WindowMaker) {
+        data.snap_preview = None;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn resistance_respects_dock_and_neighbor_span() {
+        let area = Rect::new((64, 0).into(), (640, 480).into());
+        let rect = |x, y| Rect::new((x, y).into(), (100, 100).into());
+        assert_eq!(
+            resist(
+                rect(53, 50),
+                rect(65, 50),
+                (-12, 0).into(),
+                area,
+                &[],
+                20,
+                false
+            )
+            .x,
+            64
+        );
+        assert_eq!(
+            resist(
+                rect(208, 50),
+                rect(216, 50),
+                (-8, 0).into(),
+                area,
+                &[rect(100, 50)],
+                20,
+                true
+            )
+            .x,
+            200
+        );
+        assert_eq!(
+            resist(
+                rect(208, 50),
+                rect(216, 50),
+                (-8, 0).into(),
+                area,
+                &[rect(100, 160)],
+                20,
+                true
+            )
+            .x,
+            208
+        );
+    }
+    #[test]
+    fn snap_detects_screen_edges_but_reserves_the_dock() {
+        let output = Rect::from_size((1280, 720).into());
+        let area = Rect::new((64, 0).into(), (1216, 720).into());
+        let s = Snapping {
+            edge: 1,
+            corner: 10,
+            maximize: true,
+        };
+        assert_eq!(
+            s.preview(output, area, (0, 20).into()),
+            Some(Rect::new((64, 0).into(), (608, 720).into()))
+        );
+        assert_eq!(s.preview(output, area, (64, 20).into()), None);
+        assert_eq!(
+            s.preview(output, area, (1279, 719).into()),
+            Some(Rect::new((672, 360).into(), (608, 360).into()))
+        );
+        assert_eq!(s.preview(output, area, (640, 0).into()), Some(area));
+    }
 }

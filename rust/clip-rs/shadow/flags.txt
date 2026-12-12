@@ -1,0 +1,1 @@
+-Dwm_clip_size=wm_clip_size__original -Dwm_clip_button=wm_clip_button__original -Dwm_clip_triangle=wm_clip_triangle__original -Dwm_clip_bevel=wm_clip_bevel__original

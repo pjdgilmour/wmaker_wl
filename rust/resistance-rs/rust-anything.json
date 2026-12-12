@@ -1,0 +1,76 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../../migration/reference/resistance",
+  "unit": "resistance.c",
+  "language": "c",
+  "kind": "c-abi",
+  "crate_name": "resistance-rs",
+  "exports": [
+    {
+      "name": "wm_resist_axis",
+      "file": "resistance.c",
+      "line": 29,
+      "params": [
+        {
+          "name": "requested",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "length",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "actual",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "delta",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "edges",
+          "ts_type": "struct:AxisEdges:int start_before,int start_after,int end_before,int end_after",
+          "optional": false,
+          "rest": false,
+          "native_type": "AxisEdges"
+        },
+        {
+          "name": "resist",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "attract",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "int wm_resist_axis(int requested, int length, int actual, int delta, AxisEdges edges, int resist, int attract)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "replace"
+}

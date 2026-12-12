@@ -37,6 +37,7 @@
 #include "dock.h"
 #include "xinerama.h"
 #include "placement.h"
+#include "yard_rs.h"
 
 
 #define X_ORIGIN WMAX(usableArea.x1,\
@@ -99,17 +100,12 @@ iconPosition(WCoreWindow *wcore, int sx1, int sy1, int sx2, int sy2,
 
 void PlaceIcon(WScreen *scr, int *x_ret, int *y_ret, int head)
 {
-	int pf;			/* primary axis */
-	int sf;			/* secondary axis */
-	int fullW;
-	int fullH;
+	IconGrid grid;
 	char *map;
 	int pi, si;
 	WCoreWindow *obj;
 	int sx1, sx2, sy1, sy2;	/* screen boundary */
 	int sw, sh;
-	int xo, yo;
-	int xs, ys;
 	int x, y;
 	int isize = wPreferences.icon_size;
 	int done = 0;
@@ -138,31 +134,7 @@ void PlaceIcon(WScreen *scr, int *x_ret, int *y_ret, int head)
 
 	sw = isize * (sw / isize);
 	sh = isize * (sh / isize);
-	fullW = (sx2 - sx1) / isize;
-	fullH = (sy2 - sy1) / isize;
-
-	/* icon yard boundaries */
-	if (wPreferences.icon_yard & IY_VERT) {
-		pf = fullH;
-		sf = fullW;
-	} else {
-		pf = fullW;
-		sf = fullH;
-	}
-	if (wPreferences.icon_yard & IY_RIGHT) {
-		xo = sx2 - isize;
-		xs = -1;
-	} else {
-		xo = sx1;
-		xs = 1;
-	}
-	if (wPreferences.icon_yard & IY_TOP) {
-		yo = sy1;
-		ys = 1;
-	} else {
-		yo = sy2 - isize;
-		ys = -1;
-	}
+	grid = wm_icon_grid(sx1, sy1, sx2, sy2, isize, wPreferences.icon_yard);
 
 	/*
 	 * Create a map with the occupied slots. 1 means the slot is used
@@ -202,15 +174,11 @@ void PlaceIcon(WScreen *scr, int *x_ret, int *y_ret, int head)
 	*y_ret = 0;
 
 	/* Look for an empty slot */
-	for (si = 0; si < sf; si++) {
-		for (pi = 0; pi < pf; pi++) {
-			if (wPreferences.icon_yard & IY_VERT) {
-				x = xo + xs * (si * isize);
-				y = yo + ys * (pi * isize);
-			} else {
-				x = xo + xs * (pi * isize);
-				y = yo + ys * (si * isize);
-			}
+	for (si = 0; si < grid.secondary; si++) {
+		for (pi = 0; pi < grid.primary; pi++) {
+			IconPoint point = wm_icon_point(grid, isize, wPreferences.icon_yard, pi, si);
+			x = point.x;
+			y = point.y;
 			if (!map[INDEX(x / isize, y / isize)]) {
 				*x_ret = x;
 				*y_ret = y;

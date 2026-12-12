@@ -21,124 +21,34 @@
 #include <config.h>
 
 #include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
 #include <X11/Xlib.h>
 
 #include "wraster.h"
-#include "wr_i18n.h"
+#include "../rust/blur-rs/include/blur_rs.h"
 
-
-/*
- *----------------------------------------------------------------------
- * RBlurImage--
- * 	Apply 3x3 1 1 1 low pass, convolution mask to image.
- *                1 2 1
- *                1 1 1 /10
- *----------------------------------------------------------------------
- */
-int RBlurImage(RImage * image)
+/* Apply libwraster's in-place 3x3 blur to all channels. */
+int RBlurImage(RImage *image)
 {
-	register int x, y;
-	register int tmp;
-	unsigned char *ptr, *nptr;
-	unsigned char *pptr = NULL, *tmpp;
-	int ch = image->format == RRGBAFormat ? 4 : 3;
+	unsigned int channels = image->format == RRGBAFormat ? 4 : 3;
+	unsigned char *previous;
+	size_t stride;
+	int result;
 
-	pptr = malloc(image->width * ch);
-	if (!pptr) {
+	if (!image->data || image->width < 1 || image->width > 20000 ||
+	    image->height < 1 || image->height > 20000) {
+		RErrorCode = RERR_BADIMAGEFILE;
+		return False;
+	}
+
+	stride = (size_t)image->width * channels;
+	previous = calloc(stride, 1);
+	if (!previous) {
 		RErrorCode = RERR_NOMEMORY;
 		return False;
 	}
-#define MASK(prev, cur, next, ch)\
-    (*(prev-ch) + *prev + *(prev+ch)\
-    +*(cur-ch) + 2 * *cur + *(cur+ch)\
-    +*(next-ch) + *next + *(next+ch)) / 10
 
-	memcpy(pptr, image->data, image->width * ch);
-
-	ptr = image->data;
-	nptr = ptr + image->width * ch;
-	tmpp = pptr;
-
-	if (ch == 3) {
-		ptr += 3;
-		nptr += 3;
-		pptr += 3;
-
-		for (y = 1; y < image->height - 1; y++) {
-
-			for (x = 1; x < image->width - 1; x++) {
-				tmp = *ptr;
-				*ptr = MASK(pptr, ptr, nptr, 3);
-				*pptr = tmp;
-				ptr++;
-				nptr++;
-				pptr++;
-
-				tmp = *ptr;
-				*ptr = MASK(pptr, ptr, nptr, 3);
-				*pptr = tmp;
-				ptr++;
-				nptr++;
-				pptr++;
-
-				tmp = *ptr;
-				*ptr = MASK(pptr, ptr, nptr, 3);
-				*pptr = tmp;
-				ptr++;
-				nptr++;
-				pptr++;
-			}
-			pptr = tmpp;
-			ptr += 6;
-			nptr += 6;
-			pptr += 6;
-		}
-	} else {
-		ptr += 4;
-		nptr += 4;
-		pptr += 4;
-
-		for (y = 1; y < image->height - 1; y++) {
-			for (x = 1; x < image->width - 1; x++) {
-				tmp = *ptr;
-				*ptr = MASK(pptr, ptr, nptr, 4);
-				*pptr = tmp;
-				ptr++;
-				nptr++;
-				pptr++;
-
-				tmp = *ptr;
-				*ptr = MASK(pptr, ptr, nptr, 4);
-				*pptr = tmp;
-				ptr++;
-				nptr++;
-				pptr++;
-
-				tmp = *ptr;
-				*ptr = MASK(pptr, ptr, nptr, 4);
-				*pptr = tmp;
-				ptr++;
-				nptr++;
-				pptr++;
-
-				tmp = *ptr;
-				*ptr = MASK(pptr, ptr, nptr, 4);
-				*pptr = tmp;
-				ptr++;
-				nptr++;
-				pptr++;
-			}
-			pptr = tmpp;
-			ptr += 8;
-			nptr += 8;
-			pptr += 8;
-		}
-	}
-
-	free(tmpp);
-
-	return True;
+	result = wr_blur(image->data, stride * image->height, previous, stride,
+			 image->width, channels);
+	free(previous);
+	return result;
 }
-

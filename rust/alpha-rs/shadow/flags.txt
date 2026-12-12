@@ -1,0 +1,1 @@
+-Dwr_alpha=wr_alpha__original -Dwr_alpha_image=wr_alpha_image__original

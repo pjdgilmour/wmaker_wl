@@ -4,7 +4,7 @@ use smithay::{
     delegate_compositor, delegate_shm,
     reexports::wayland_server::{
         protocol::{wl_buffer, wl_surface::WlSurface},
-        Client,
+        Client, Resource,
     },
     wayland::{
         buffer::BufferHandler,
@@ -27,6 +27,13 @@ impl CompositorHandler for WindowMaker {
         &client.get_data::<ClientState>().unwrap().compositor_state
     }
 
+    fn new_surface(&mut self, surface: &WlSurface) {
+        self.send_scale(surface);
+        self.surfaces.insert(surface.id(), surface.clone());
+    }
+    fn destroyed(&mut self, surface: &WlSurface) {
+        self.surfaces.remove(&surface.id());
+    }
     fn commit(&mut self, surface: &WlSurface) {
         on_commit_buffer_handler::<Self>(surface);
         if !is_sync_subsurface(surface) {
@@ -72,5 +79,27 @@ impl ShmHandler for WindowMaker {
     }
 }
 
+impl WindowMaker {
+    // Set this even before the client creates its fractional-scale object.
+    // Smithay sends the cached preference when that object is bound.
+    pub(crate) fn send_scale(&self, surface: &WlSurface) {
+        use smithay::wayland::{
+            compositor::{send_surface_state, with_states},
+            fractional_scale::with_fractional_scale,
+        };
+        let scale = self.preferences.scale;
+        with_states(surface, |data| {
+            send_surface_state(
+                surface,
+                data,
+                scale.ceil() as i32,
+                smithay::utils::Transform::Normal,
+            );
+            with_fractional_scale(data, |state| state.set_preferred_scale(scale));
+        });
+    }
+}
+impl smithay::wayland::fractional_scale::FractionalScaleHandler for WindowMaker {}
+smithay::delegate_fractional_scale!(WindowMaker);
 delegate_compositor!(WindowMaker);
 delegate_shm!(WindowMaker);

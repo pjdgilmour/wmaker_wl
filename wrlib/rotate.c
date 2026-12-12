@@ -29,13 +29,12 @@
 
 #include "wraster.h"
 #include "rotate.h"
+#include "wraster_transform.h"
 #include "wr_i18n.h"
 
 #include <math.h>
 
 
-static RImage *rotate_image_90(RImage *source);
-static RImage *rotate_image_270(RImage *source);
 static RImage *rotate_image_any(RImage *source, float angle);
 
 
@@ -60,7 +59,7 @@ RImage *RRotateImage(RImage *image, float angle)
 
 	} else if ((angle > 90.0F - min_usable_angle) &&
 				  (angle < 90.0F + min_usable_angle)) {
-		return rotate_image_90(image);
+		return wraster_transform_image(image, 90);
 
 	} else if ((angle > 180.0F - min_usable_angle) &&
 				  (angle < 180.0F + min_usable_angle)) {
@@ -68,157 +67,16 @@ RImage *RRotateImage(RImage *image, float angle)
 
 	} else if ((angle > 270.0F - min_usable_angle) &&
 				  (angle < 270.0F + min_usable_angle)) {
-		return rotate_image_270(image);
+		return wraster_transform_image(image, 270);
 
 	} else {
 		return rotate_image_any(image, angle);
 	}
 }
 
-static RImage *rotate_image_90(RImage *source)
-{
-	RImage *target;
-	int nwidth, nheight;
-	int x, y;
-
-	nwidth = source->height;
-	nheight = source->width;
-
-	target = RCreateImage(nwidth, nheight, (source->format != RRGBFormat));
-	if (!target)
-		return NULL;
-
-	if (source->format == RRGBFormat) {
-		unsigned char *optr, *nptr;
-
-		optr = source->data;
-		for (x = nwidth; x; x--) {
-			nptr = target->data + 3 * (x - 1);
-			for (y = nheight; y; y--) {
-				nptr[0] = *optr++;
-				nptr[1] = *optr++;
-				nptr[2] = *optr++;
-
-				nptr += 3 * nwidth;
-			}
-		}
-
-	} else {
-		unsigned char *optr, *nptr;
-
-		optr = source->data;
-		for (x = nwidth; x; x--) {
-			nptr = target->data + 4 * (x - 1);
-			for (y = nheight; y; y--) {
-				nptr[0] = *optr++;
-				nptr[1] = *optr++;
-				nptr[2] = *optr++;
-				nptr[3] = *optr++;
-
-				nptr += 4 * nwidth;
-			}
-		}
-	}
-
-	return target;
-}
-
 RImage *wraster_rotate_image_180(RImage *source)
 {
-	RImage *target;
-	int nwidth, nheight;
-	int x, y;
-
-	nwidth = source->width;
-	nheight = source->height;
-
-	target = RCreateImage(nwidth, nheight, (source->format != RRGBFormat));
-	if (!target)
-		return NULL;
-
-	if (source->format == RRGBFormat) {
-		unsigned char *optr, *nptr;
-
-		optr = source->data;
-		nptr = target->data + nwidth * nheight * 3 - 3;
-
-		for (y = 0; y < nheight; y++) {
-			for (x = 0; x < nwidth; x++) {
-				nptr[0] = optr[0];
-				nptr[1] = optr[1];
-				nptr[2] = optr[2];
-
-				optr += 3;
-				nptr -= 3;
-			}
-		}
-
-	} else {
-		unsigned char *optr, *nptr;
-
-		optr = source->data;
-		nptr = target->data + nwidth * nheight * 4 - 4;
-
-		for (y = nheight * nwidth - 1; y >= 0; y--) {
-			nptr[0] = optr[0];
-			nptr[1] = optr[1];
-			nptr[2] = optr[2];
-			nptr[3] = optr[3];
-
-			optr += 4;
-			nptr -= 4;
-		}
-	}
-
-	return target;
-}
-
-static RImage *rotate_image_270(RImage *source)
-{
-	RImage *target;
-	int nwidth, nheight;
-	int x, y;
-
-	nwidth = source->height;
-	nheight = source->width;
-
-	target = RCreateImage(nwidth, nheight, (source->format != RRGBFormat));
-	if (!target)
-		return NULL;
-
-	if (source->format == RRGBFormat) {
-		unsigned char *optr, *nptr;
-
-		optr = source->data;
-		for (x = nwidth; x; x--) {
-			nptr = target->data + 3 * nwidth * nheight - x * 3;
-			for (y = nheight; y; y--) {
-				nptr[0] = *optr++;
-				nptr[1] = *optr++;
-				nptr[2] = *optr++;
-
-				nptr -= 3 * nwidth;
-			}
-		}
-
-	} else {
-		unsigned char *optr, *nptr;
-
-		optr = source->data;
-		for (x = nwidth; x; x--) {
-			nptr = target->data + 4 * nwidth * nheight - x * 4;
-			for (y = nheight; y; y--) {
-				nptr[0] = *optr++;
-				nptr[1] = *optr++;
-				nptr[2] = *optr++;
-				nptr[3] = *optr++;
-
-				nptr -= 4 * nwidth;
-			}
-		}
-	}
-
-	return target;
+	return wraster_transform_image(source, 180);
 }
 
 /*

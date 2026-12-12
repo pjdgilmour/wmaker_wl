@@ -4,11 +4,36 @@ version = "0.1.0"
 edition = "2021"
 license = "GPL-2.0-or-later"
 publish = false
+default-run = "wmaker-wayland"
+
+[features]
+default = ["nested"]
+nested = ["smithay/backend_winit"]
+drm = ["smithay/backend_drm", "smithay/backend_libinput", "smithay/backend_session_libseat", "smithay/backend_udev"]
 
 [dependencies]
-smithay = { version = "=0.7.0", default-features = false, features = ["backend_winit", "wayland_frontend", "desktop"] }
+rand = "0.9"
+libc = "0.2"
+smithay-client-toolkit = { version = "0.20", default-features = false, features = ["xkbcommon", "calloop"] }
+wayland-client = "0.31"
+smithay = { version = "=0.7.0", default-features = false, features = ["wayland_frontend", "desktop", "renderer_pixman"] }
+shlex = "2"
 bitflags = "2"
 ab_glyph = "0.2"
+image = { version="0.25.10", default-features=false, features=["png","jpeg","tiff","bmp","pnm"] }
+gradient-rs = { path = "../gradient-rs" }
+resistance-rs = { path = "../resistance-rs" }
+snap-rs = { path = "../snap-rs" }
+yard-rs = { path = "../yard-rs" }
 color-rs = { path = "../color-rs" }
 geometry-rs = { path = "../geometry-rs" }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+signal-hook = "0.3"
+
+scale-rs = { path = "../scale-rs" }
+blur-rs = { path = "../blur-rs" }
+clip-rs = { path = "../clip-rs" }
+bevel-rs = { path = "../bevel-rs" }
+alpha-rs = { path = "../alpha-rs" }
+transform-rs = { path = "../transform-rs" }
+token-rs = { path = "../token-rs" }

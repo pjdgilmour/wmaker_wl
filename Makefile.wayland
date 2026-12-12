@@ -1,0 +1,24 @@
+# Rust-only desktop. This build does not run configure or build the X11 tree.
+PREFIX ?= /usr/local
+CARGO ?= cargo
+FEATURES ?= drm
+TARGET_DIR ?= wayland-target
+MANIFEST = rust/wmaker-wayland/Cargo.toml
+PROGRAMS = wmaker-wayland wprefs-wayland wmsetbg-wayland wmiv-wayland wdread wdwrite geticonset seticons getstyle-wayland setstyle-wayland wmmenugen-wayland convertfonts
+CARGO_FLAGS = --locked --manifest-path $(MANIFEST) --target-dir "$(TARGET_DIR)" --no-default-features $(if $(FEATURES),--features "$(FEATURES)")
+.PHONY: all check install
+all:
+	$(CARGO) build --bins --release $(CARGO_FLAGS)
+check:
+	$(CARGO) test $(CARGO_FLAGS)
+	@for unit in geometry color yard snap gradient resistance alpha transform token scale blur bevel clip; do \
+		$(CARGO) test --locked --manifest-path rust/$$unit-rs/Cargo.toml || exit 1; \
+	done
+install: all
+	install -d "$(DESTDIR)$(PREFIX)/bin"
+	@for program in $(PROGRAMS); do \
+		install -m 755 "$(TARGET_DIR)/release/$$program" "$(DESTDIR)$(PREFIX)/bin/$$program" || exit 1; \
+	done
+ifneq ($(findstring drm,$(FEATURES)),)
+	install -Dm644 WindowMaker/wmaker-wayland.desktop "$(DESTDIR)$(PREFIX)/share/wayland-sessions/wmaker-wayland.desktop"
+endif

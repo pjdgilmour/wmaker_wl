@@ -1,0 +1,132 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "/home/paulo/Desenvolvimento/wmaker_wl/migration/reference/clip",
+  "unit": "clip.c",
+  "language": "c",
+  "kind": "c-abi",
+  "crate_name": "clip-rs",
+  "exports": [
+    {
+      "name": "wm_clip_size",
+      "file": "clip.c",
+      "line": 49,
+      "params": [
+        {
+          "name": "size",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "int wm_clip_size(int size)"
+    },
+    {
+      "name": "wm_clip_button",
+      "file": "clip.c",
+      "line": 55,
+      "params": [
+        {
+          "name": "size",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "px",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "py",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "int",
+      "prototype": "int wm_clip_button(int size, int px, int py)"
+    },
+    {
+      "name": "wm_clip_triangle",
+      "file": "clip.c",
+      "line": 69,
+      "params": [
+        {
+          "name": "size",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "direction",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "background",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "struct:ClipTriangle:int x0,int y0,int x1,int y1,int x2,int y2",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "ClipTriangle",
+      "prototype": "ClipTriangle wm_clip_triangle(int size, int direction, int background)"
+    },
+    {
+      "name": "wm_clip_bevel",
+      "file": "clip.c",
+      "line": 93,
+      "params": [
+        {
+          "name": "size",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "index",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "struct:ClipLine:int x0,int y0,int x1,int y1,int effect",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "ClipLine",
+      "prototype": "ClipLine wm_clip_bevel(int size, int index)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "replace"
+}

@@ -4,8 +4,15 @@ AUTOMAKE_OPTIONS =
 
 pkgdatadir  = $(datadir)/@PACKAGE@
 
-bin_PROGRAMS = wxcopy wxpaste wdwrite wdread getstyle setstyle convertfonts \
-	seticons geticonset wmsetbg wmagnify wmgenmenu wmmenugen wmiv
+bin_PROGRAMS = wxcopy wxpaste getstyle setstyle \
+	wmsetbg wmagnify wmgenmenu wmmenugen wmiv
+
+if BUILD_WAYLAND
+# Preserve the C programs as comparison oracles for the Rust replacements.
+check_PROGRAMS = wdwrite wdread geticonset seticons convertfonts
+else
+bin_PROGRAMS += wdwrite wdread geticonset seticons convertfonts
+endif
 
 bin_SCRIPTS = wmaker.inst wm-oldmenu2new wkdemenu.pl
 

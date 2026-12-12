@@ -1,0 +1,1656 @@
+{"fn": "wm_clip_size", "args": [255], "ok": 91}
+{"fn": "wm_clip_size", "args": [0], "ok": 0}
+{"fn": "wm_clip_size", "args": [2147483647], "ok": 771751935}
+{"fn": "wm_clip_size", "args": [-1], "ok": 0}
+{"fn": "wm_clip_size", "args": [2], "ok": 0}
+{"fn": "wm_clip_size", "args": [42], "ok": 15}
+{"fn": "wm_clip_size", "args": [100], "ok": 35}
+{"fn": "wm_clip_size", "args": [-2147483648], "ok": -771751936}
+{"fn": "wm_clip_size", "args": [9223372036854775807], "ok": 0}
+{"fn": "wm_clip_size", "args": [1], "ok": 0}
+{"fn": "wm_clip_size", "args": [-100], "ok": -35}
+{"fn": "wm_clip_size", "args": [7], "ok": 2}
+{"fn": "wm_clip_size", "args": [-7], "ok": -2}
+{"fn": "wm_clip_size", "args": [2147483648], "ok": -771751936}
+{"fn": "wm_clip_size", "args": [-2147483649], "ok": 771751935}
+{"fn": "wm_clip_size", "args": [9007199254740993], "ok": 0}
+{"fn": "wm_clip_size", "args": [-9223372036854775808], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 0, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 1, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, 255, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 255, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 2147483647, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, -1, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, 0, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, 255, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, -100, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 2, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, -2147483648, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 9223372036854775807, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, 2147483647, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 100, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, -100, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 1, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, -100, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, 0, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 100, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, -1, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 1, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 255, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, -100, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 0, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, 2147483647, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 100, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 2147483647, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 42, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 0, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 255, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, 7, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [-100, 255, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, -100, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, 0, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, -100, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 9223372036854775807, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 1, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, -100, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 2, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 2, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 2, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 100, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 100, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, -100, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 2147483647, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 9223372036854775807, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, -100, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 255, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, 42, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 2147483647, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-100, 42, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 2147483647, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, -1, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 100, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 2147483647, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 42, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 2147483647, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, 100, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 9223372036854775807, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 2147483647, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, -2147483648, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, -1, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 42, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, -2147483648, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, -1, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, -100, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, -100, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 0, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, -1, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, 0, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 0, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, 42, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 2147483647, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 2147483647, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 2147483647, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 42, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, 2, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 255, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 255, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, 100, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 100, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [-100, 7, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, -2147483648, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, 255, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 1, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 255, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 42, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 100, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 2, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 2, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 1, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, -1, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 100, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 42, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, -100, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 2147483647, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, -2147483648, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, 100, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, -2147483648, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, 42, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, -1, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, -2147483648, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 1, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 0, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, -1, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 1, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 255, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, 2147483647, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, 0, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 7, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 7, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, 255, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 100, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 2147483647, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 1, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 1, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 255, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 2, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 9223372036854775807, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 1, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, 7, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [-100, 255, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, 100, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, -1, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 7, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 0, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, 255, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 42, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, -2147483648, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 0, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 2, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, -100, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, -100, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [-100, 0, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, 9223372036854775807, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, 42, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [-100, 9223372036854775807, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, 9223372036854775807, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 9223372036854775807, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, -2147483648, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, -100, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 0, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 0, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 100, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, -1, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, 42, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 2, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 2, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, -1, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [-100, 0, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [-100, 1, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 0, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, 255, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, 42, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, -1, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, -2147483648, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [-100, 7, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, 2147483647, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, 2147483647, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 1, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, -2147483648, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, 2147483647, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 7, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, 1, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 2, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, 7, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, -100, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, -100, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 2, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, -2147483648, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [-100, -2147483648, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, 2147483647, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 1, -2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, -2147483648, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, 7, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 0, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 255, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, 100, 2], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, 42, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 255, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 9223372036854775807, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, 2, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, -100, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, -1, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, -1, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [100, -2147483648, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, -2147483648, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [7, 100, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 1, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, 7, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 255, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 9223372036854775807, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, 100, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [42, 7, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [1, 9223372036854775807, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [255, 2147483647, -100], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483647, 100, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [2, -2147483648, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [-7, 0, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-1, 0, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [0, 0, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [2147483648, 0, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483649, 0, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [9007199254740993, 0, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [9223372036854775807, 0, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-9223372036854775808, 0, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, -7, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, -1, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 2147483648, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, -2147483649, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 9007199254740993, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 9223372036854775807, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, -9223372036854775808, 2147483647], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 0, -7], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 0, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 0, 2147483648], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 0, -2147483649], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 0, 9007199254740993], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 0, 9223372036854775807], "ok": 0}
+{"fn": "wm_clip_button", "args": [-2147483648, 0, -9223372036854775808], "ok": 0}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 1, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 100, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, 255, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 0, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 1, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 100, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 100, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 100, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 255, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 255, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, -1, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, -100, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, -100, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, -1, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 1, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, -2147483648, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 42, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 2, 42], "ok": {"x0": 6, "y0": 1, "x1": 5, "y1": 1, "x2": 5, "y2": 1}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 42, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, -100, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 2, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 9223372036854775807, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 42, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 42, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 1, 42], "ok": {"x0": 1, "y0": 1375731712, "x1": 771751935, "y1": 2147483645, "x2": 1, "y2": 2147483645}}
+{"fn": "wm_clip_triangle", "args": [7, -100, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 7, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 7, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 255, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 0, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 255, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 9223372036854775807, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, -1, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 42, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 0, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 7, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 2147483647, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, 255, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 255, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 255, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 0, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 0, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 255, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, -1, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 255, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 9223372036854775807, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 0, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, -2147483648, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, -2147483648, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 1, 2147483647], "ok": {"x0": 1, "y0": 65, "x1": 35, "y1": 98, "x2": 1, "y2": 98}}
+{"fn": "wm_clip_triangle", "args": [100, 255, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, 0, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, 2, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, -1, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, -100, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 1, -1], "ok": {"x0": 1, "y0": 1375731712, "x1": 771751935, "y1": 2147483645, "x2": 1, "y2": 2147483645}}
+{"fn": "wm_clip_triangle", "args": [255, -100, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, 2147483647, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, -2147483648, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 255, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 9223372036854775807, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 0, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 9223372036854775807, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 255, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, 2147483647, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, 42, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, -1, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 0, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 0, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 2, 42], "ok": {"x0": 165, "y0": 1, "x1": 253, "y1": 1, "x2": 253, "y2": 90}}
+{"fn": "wm_clip_triangle", "args": [42, 7, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, 0, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 1, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 100, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, 7, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 0, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 0, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 42, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 100, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 2, 2147483647], "ok": {"x0": 1375731713, "y0": 1, "x1": 2147483645, "y1": 1, "x2": 2147483645, "y2": 771751934}}
+{"fn": "wm_clip_triangle", "args": [0, 255, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 2147483647, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, 42, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 255, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, -100, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 42, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 1, 7], "ok": {"x0": 1, "y0": 5, "x1": 2, "y1": 5, "x2": 1, "y2": 5}}
+{"fn": "wm_clip_triangle", "args": [255, 9223372036854775807, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 0, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, 2147483647, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 255, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 2, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, -100, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, -1, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, -2147483648, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, -100, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 0, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 2147483647, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 1, 1], "ok": {"x0": 1, "y0": 164, "x1": 91, "y1": 253, "x2": 1, "y2": 253}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, -2147483648, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, 7, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, -2147483648, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 7, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 2147483647, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 2, 0], "ok": {"x0": 174, "y0": 5, "x1": 249, "y1": 5, "x2": 249, "y2": 80}}
+{"fn": "wm_clip_triangle", "args": [-100, 100, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 9223372036854775807, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 2, 42], "ok": {"x0": 2, "y0": 1, "x1": -1, "y1": 1, "x2": -1, "y2": -1}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 2, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, -1, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 2147483647, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 100, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, -2147483648, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 100, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 7, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, -100, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, -2147483648, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, -1, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 255, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 1, 9223372036854775807], "ok": {"x0": 1, "y0": 1, "x1": 0, "y1": -1, "x2": 1, "y2": -1}}
+{"fn": "wm_clip_triangle", "args": [2147483647, -2147483648, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 1, 1], "ok": {"x0": 1, "y0": 65, "x1": 35, "y1": 98, "x2": 1, "y2": 98}}
+{"fn": "wm_clip_triangle", "args": [0, 0, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, 7, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, -1, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, -1, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 9223372036854775807, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 7, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, -100, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, 9223372036854775807, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 1, 2], "ok": {"x0": 1, "y0": 1, "x1": 0, "y1": -1, "x2": 1, "y2": -1}}
+{"fn": "wm_clip_triangle", "args": [7, 255, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 2147483647, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 2147483647, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 9223372036854775807, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 100, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 100, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, 42, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 7, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 255, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, 7, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, 255, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 1, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, -1, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 42, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 1, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 255, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 9223372036854775807, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 42, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, -1, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 2147483647, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 2, 42], "ok": {"x0": 3, "y0": 1, "x1": 0, "y1": 1, "x2": 0, "y2": -1}}
+{"fn": "wm_clip_triangle", "args": [0, 7, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 100, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 1, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 42, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, 7, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 42, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 255, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 255, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, 7, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, -100, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, -100, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 42, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 9223372036854775807, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, 7, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 42, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 42, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 7, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 42, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 255, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 1, 0], "ok": {"x0": 5, "y0": 1375731722, "x1": 5, "y1": 2147483641, "x2": 771751924, "y2": 2147483641}}
+{"fn": "wm_clip_triangle", "args": [42, -1, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 7, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 2, 255], "ok": {"x0": 3, "y0": 1, "x1": 0, "y1": 1, "x2": 0, "y2": -1}}
+{"fn": "wm_clip_triangle", "args": [0, -100, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 0, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [255, -2147483648, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 1, 7], "ok": {"x0": 1, "y0": 2, "x1": 0, "y1": 0, "x2": 1, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 0, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 7, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 100, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, -2147483648, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [7, 7, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [1, 255, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 2147483647, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, 9223372036854775807, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, -2147483648, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483647, 100, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 0, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, 100, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, 255, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, -100, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [42, -100, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 2, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [100, 0, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-100, 2, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483648, 9223372036854775807, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, -1, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2, 0, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-7, 1, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-1, 1, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [0, 1, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [2147483648, 1, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [-2147483649, 1, 0], "ok": {"x0": 5, "y0": 1375731722, "x1": 5, "y1": 2147483641, "x2": 771751924, "y2": 2147483641}}
+{"fn": "wm_clip_triangle", "args": [9007199254740993, 1, 0], "ok": {"x0": 5, "y0": 11, "x1": 5, "y1": -5, "x2": -11, "y2": -5}}
+{"fn": "wm_clip_triangle", "args": [-9223372036854775808, 1, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, -7, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, -1, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 0, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 2147483648, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, -2147483649, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 9007199254740993, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 9223372036854775807, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, -9223372036854775808, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 1, -7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 1, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 1, 2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 1, -2147483649], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 1, 9007199254740993], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 1, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [9223372036854775807, 1, -9223372036854775808], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "x2": 0, "y2": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-1, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-1, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [0, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2147483647, 0], "ok": {"x0": 1375731711, "y0": 0, "x1": 2147483645, "y1": 771751934, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [7, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [100, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-100, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-1, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [255, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2147483647, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [9223372036854775807, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [9223372036854775807, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [100, 0], "ok": {"x0": 64, "y0": 0, "x1": 98, "y1": 34, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [7, 0], "ok": {"x0": 4, "y0": 0, "x1": 5, "y1": 1, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [1, 7], "ok": {"x0": 0, "y0": -1, "x1": 1, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [9223372036854775807, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2147483647, 1], "ok": {"x0": 1375731710, "y0": 0, "x1": 2147483646, "y1": 771751936, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [0, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-100, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-1, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [255, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [255, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [42, 7], "ok": {"x0": 0, "y0": 25, "x1": 16, "y1": 41, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-100, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [255, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2147483647, 7], "ok": {"x0": 0, "y0": 1375731710, "x1": 771751936, "y1": 2147483646, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-100, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [1, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [100, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [0, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [0, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [100, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [1, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [0, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [255, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [1, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-1, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [42, 0], "ok": {"x0": 26, "y0": 0, "x1": 40, "y1": 14, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [2147483647, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [7, 2], "ok": {"x0": 4, "y0": 2, "x1": 4, "y1": 2, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [0, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2147483647, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [1, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2, 1], "ok": {"x0": 0, "y0": 0, "x1": 1, "y1": 1, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2147483647, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [0, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [1, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [9223372036854775807, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [0, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [42, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [100, 1], "ok": {"x0": 63, "y0": 0, "x1": 99, "y1": 36, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [42, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [1, 1], "ok": {"x0": -1, "y0": 0, "x1": 0, "y1": 1, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [100, 2], "ok": {"x0": 64, "y0": 2, "x1": 97, "y1": 35, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [2, 2], "ok": {"x0": 1, "y0": 2, "x1": -1, "y1": 0, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [42, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-100, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [9223372036854775807, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-100, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [7, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [100, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-1, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [9223372036854775807, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [42, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-1, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-1, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [42, 2], "ok": {"x0": 26, "y0": 2, "x1": 39, "y1": 15, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [2, 0], "ok": {"x0": 1, "y0": 0, "x1": 0, "y1": -1, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [-100, 2], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [255, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-1, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [1, 2], "ok": {"x0": 0, "y0": 2, "x1": -2, "y1": 0, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [7, 7], "ok": {"x0": 0, "y0": 3, "x1": 3, "y1": 6, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [9223372036854775807, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [255, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [7, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [100, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [9223372036854775807, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2147483647, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-1, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [42, 1], "ok": {"x0": 25, "y0": 0, "x1": 41, "y1": 16, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-100, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [255, 1], "ok": {"x0": 162, "y0": 0, "x1": 254, "y1": 92, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [100, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [100, 7], "ok": {"x0": 0, "y0": 63, "x1": 36, "y1": 99, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [42, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [9223372036854775807, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [7, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [9223372036854775807, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [7, -100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-100, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [7, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [42, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [0, 7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-100, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-100, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2147483647, 2], "ok": {"x0": 1375731711, "y0": 2, "x1": 2147483644, "y1": 771751935, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [9223372036854775807, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [255, 0], "ok": {"x0": 163, "y0": 0, "x1": 253, "y1": 90, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [-1, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [255, 2], "ok": {"x0": 163, "y0": 2, "x1": 252, "y1": 91, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [2147483647, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2147483647, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [0, -1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [1, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [7, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-1, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [255, 7], "ok": {"x0": 0, "y0": 162, "x1": 92, "y1": 254, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2147483647, 42], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [42, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [42, 100], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [0, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [7, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-100, 0], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [9223372036854775807, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [7, 1], "ok": {"x0": 3, "y0": 0, "x1": 6, "y1": 3, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [100, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [100, 2147483647], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [1, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2, 7], "ok": {"x0": 0, "y0": 0, "x1": 1, "y1": 1, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [1, 255], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [255, -2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [1, 0], "ok": {"x0": 0, "y0": 0, "x1": -1, "y1": -1, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [0, 1], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-7, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [2147483648, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483649, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [9007199254740993, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-9223372036854775808, 9223372036854775807], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, -7], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, 2147483648], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, -2147483649], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, 9007199254740993], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [-2147483648, -9223372036854775808], "ok": {"x0": 0, "y0": 0, "x1": 0, "y1": 0, "effect": 0}}
+{"fn": "wm_clip_size", "args": [16], "ok": 5}
+{"fn": "wm_clip_triangle", "args": [16, 1, 0], "ok": {"x0": 5, "y0": 21, "x1": 5, "y1": 10, "x2": -6, "y2": 10}}
+{"fn": "wm_clip_triangle", "args": [16, 1, 1], "ok": {"x0": 1, "y0": 11, "x1": 5, "y1": 14, "x2": 1, "y2": 14}}
+{"fn": "wm_clip_triangle", "args": [16, 2, 0], "ok": {"x0": 21, "y0": 5, "x1": 10, "y1": 5, "x2": 10, "y2": -6}}
+{"fn": "wm_clip_triangle", "args": [16, 2, 1], "ok": {"x0": 12, "y0": 1, "x1": 14, "y1": 1, "x2": 14, "y2": 4}}
+{"fn": "wm_clip_bevel", "args": [16, 0], "ok": {"x0": 10, "y0": 0, "x1": 14, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [16, 1], "ok": {"x0": 9, "y0": 0, "x1": 15, "y1": 6, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [16, 2], "ok": {"x0": 10, "y0": 2, "x1": 13, "y1": 5, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [16, 3], "ok": {"x0": 19, "y0": 4, "x1": 11, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [16, 4], "ok": {"x0": 20, "y0": 5, "x1": 11, "y1": -4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [16, 5], "ok": {"x0": 11, "y0": 4, "x1": 11, "y1": -4, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [16, 6], "ok": {"x0": 2, "y0": 12, "x1": 3, "y1": 13, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [16, 7], "ok": {"x0": 0, "y0": 9, "x1": 6, "y1": 15, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [16, 8], "ok": {"x0": 0, "y0": 8, "x1": 6, "y1": 14, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [16, 9], "ok": {"x0": 4, "y0": 19, "x1": 4, "y1": 11, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [16, 10], "ok": {"x0": 5, "y0": 20, "x1": -4, "y1": 11, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [16, 11], "ok": {"x0": 4, "y0": 11, "x1": -4, "y1": 11, "effect": 80}}
+{"fn": "wm_clip_button", "args": [16, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 8, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 0, 8], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 8, 8], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 8, 8], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 9, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [16, 0, 9], "ok": 1}
+{"fn": "wm_clip_button", "args": [16, 9, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 1, 9], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 10, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [16, 0, 10], "ok": 1}
+{"fn": "wm_clip_button", "args": [16, 10, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [16, 1, 10], "ok": 1}
+{"fn": "wm_clip_button", "args": [16, 11, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [16, 1, 11], "ok": 1}
+{"fn": "wm_clip_button", "args": [16, 11, 3], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 3, 11], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 12, 3], "ok": 2}
+{"fn": "wm_clip_button", "args": [16, 3, 12], "ok": 1}
+{"fn": "wm_clip_button", "args": [16, 13, 3], "ok": 2}
+{"fn": "wm_clip_button", "args": [16, 3, 13], "ok": 1}
+{"fn": "wm_clip_button", "args": [16, 13, 5], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 5, 13], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 14, 5], "ok": 2}
+{"fn": "wm_clip_button", "args": [16, 5, 14], "ok": 1}
+{"fn": "wm_clip_button", "args": [16, 14, 6], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 6, 14], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 15, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, -1, 15], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 15, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [16, 0, 15], "ok": 1}
+{"fn": "wm_clip_button", "args": [16, 15, 5], "ok": 2}
+{"fn": "wm_clip_button", "args": [16, 5, 15], "ok": 1}
+{"fn": "wm_clip_button", "args": [16, 15, 6], "ok": 2}
+{"fn": "wm_clip_button", "args": [16, 6, 15], "ok": 1}
+{"fn": "wm_clip_button", "args": [16, 15, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 7, 15], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 15, 15], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 15, 15], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 16, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 0, 16], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 16, 6], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 6, 16], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 16, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 7, 16], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 17, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [16, 7, 17], "ok": 0}
+{"fn": "wm_clip_size", "args": [24], "ok": 8}
+{"fn": "wm_clip_triangle", "args": [24, 1, 0], "ok": {"x0": 5, "y0": 26, "x1": 5, "y1": 18, "x2": -3, "y2": 18}}
+{"fn": "wm_clip_triangle", "args": [24, 1, 1], "ok": {"x0": 1, "y0": 16, "x1": 8, "y1": 22, "x2": 1, "y2": 22}}
+{"fn": "wm_clip_triangle", "args": [24, 2, 0], "ok": {"x0": 26, "y0": 5, "x1": 18, "y1": 5, "x2": 18, "y2": -3}}
+{"fn": "wm_clip_triangle", "args": [24, 2, 1], "ok": {"x0": 17, "y0": 1, "x1": 22, "y1": 1, "x2": 22, "y2": 7}}
+{"fn": "wm_clip_bevel", "args": [24, 0], "ok": {"x0": 15, "y0": 0, "x1": 22, "y1": 7, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [24, 1], "ok": {"x0": 14, "y0": 0, "x1": 23, "y1": 9, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [24, 2], "ok": {"x0": 15, "y0": 2, "x1": 21, "y1": 8, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [24, 3], "ok": {"x0": 24, "y0": 4, "x1": 19, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [24, 4], "ok": {"x0": 25, "y0": 5, "x1": 19, "y1": -1, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [24, 5], "ok": {"x0": 19, "y0": 4, "x1": 19, "y1": -1, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [24, 6], "ok": {"x0": 2, "y0": 17, "x1": 6, "y1": 21, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [24, 7], "ok": {"x0": 0, "y0": 14, "x1": 9, "y1": 23, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [24, 8], "ok": {"x0": 0, "y0": 13, "x1": 9, "y1": 22, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [24, 9], "ok": {"x0": 4, "y0": 24, "x1": 4, "y1": 19, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [24, 10], "ok": {"x0": 5, "y0": 25, "x1": -1, "y1": 19, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [24, 11], "ok": {"x0": 4, "y0": 19, "x1": -1, "y1": 19, "effect": 80}}
+{"fn": "wm_clip_button", "args": [24, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 12, 12], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 12, 12], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 13, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 0, 13], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 14, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [24, 0, 14], "ok": 1}
+{"fn": "wm_clip_button", "args": [24, 14, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 1, 14], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 15, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [24, 0, 15], "ok": 1}
+{"fn": "wm_clip_button", "args": [24, 15, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [24, 1, 15], "ok": 1}
+{"fn": "wm_clip_button", "args": [24, 16, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [24, 1, 16], "ok": 1}
+{"fn": "wm_clip_button", "args": [24, 17, 4], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 4, 17], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 18, 4], "ok": 2}
+{"fn": "wm_clip_button", "args": [24, 4, 18], "ok": 1}
+{"fn": "wm_clip_button", "args": [24, 19, 4], "ok": 2}
+{"fn": "wm_clip_button", "args": [24, 4, 19], "ok": 1}
+{"fn": "wm_clip_button", "args": [24, 21, 8], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 8, 21], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 22, 8], "ok": 2}
+{"fn": "wm_clip_button", "args": [24, 8, 22], "ok": 1}
+{"fn": "wm_clip_button", "args": [24, 22, 9], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 9, 22], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 23, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, -1, 23], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 23, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [24, 0, 23], "ok": 1}
+{"fn": "wm_clip_button", "args": [24, 23, 8], "ok": 2}
+{"fn": "wm_clip_button", "args": [24, 8, 23], "ok": 1}
+{"fn": "wm_clip_button", "args": [24, 23, 9], "ok": 2}
+{"fn": "wm_clip_button", "args": [24, 9, 23], "ok": 1}
+{"fn": "wm_clip_button", "args": [24, 23, 10], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 10, 23], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 23, 23], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 23, 23], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 24, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 0, 24], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 24, 9], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 9, 24], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 24, 10], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 10, 24], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 25, 10], "ok": 0}
+{"fn": "wm_clip_button", "args": [24, 10, 25], "ok": 0}
+{"fn": "wm_clip_size", "args": [32], "ok": 11}
+{"fn": "wm_clip_triangle", "args": [32, 1, 0], "ok": {"x0": 5, "y0": 31, "x1": 5, "y1": 26, "x2": 0, "y2": 26}}
+{"fn": "wm_clip_triangle", "args": [32, 1, 1], "ok": {"x0": 1, "y0": 21, "x1": 11, "y1": 30, "x2": 1, "y2": 30}}
+{"fn": "wm_clip_triangle", "args": [32, 2, 0], "ok": {"x0": 31, "y0": 5, "x1": 26, "y1": 5, "x2": 26, "y2": 0}}
+{"fn": "wm_clip_triangle", "args": [32, 2, 1], "ok": {"x0": 22, "y0": 1, "x1": 30, "y1": 1, "x2": 30, "y2": 10}}
+{"fn": "wm_clip_bevel", "args": [32, 0], "ok": {"x0": 20, "y0": 0, "x1": 30, "y1": 10, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [32, 1], "ok": {"x0": 19, "y0": 0, "x1": 31, "y1": 12, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [32, 2], "ok": {"x0": 20, "y0": 2, "x1": 29, "y1": 11, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [32, 3], "ok": {"x0": 29, "y0": 4, "x1": 27, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [32, 4], "ok": {"x0": 30, "y0": 5, "x1": 27, "y1": 2, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [32, 5], "ok": {"x0": 27, "y0": 4, "x1": 27, "y1": 2, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [32, 6], "ok": {"x0": 2, "y0": 22, "x1": 9, "y1": 29, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [32, 7], "ok": {"x0": 0, "y0": 19, "x1": 12, "y1": 31, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [32, 8], "ok": {"x0": 0, "y0": 18, "x1": 12, "y1": 30, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [32, 9], "ok": {"x0": 4, "y0": 29, "x1": 4, "y1": 27, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [32, 10], "ok": {"x0": 5, "y0": 30, "x1": 2, "y1": 27, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [32, 11], "ok": {"x0": 4, "y0": 27, "x1": 2, "y1": 27, "effect": 80}}
+{"fn": "wm_clip_button", "args": [32, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 16, 16], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 16, 16], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 18, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 0, 18], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 19, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [32, 0, 19], "ok": 1}
+{"fn": "wm_clip_button", "args": [32, 19, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 1, 19], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 20, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [32, 0, 20], "ok": 1}
+{"fn": "wm_clip_button", "args": [32, 20, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [32, 1, 20], "ok": 1}
+{"fn": "wm_clip_button", "args": [32, 21, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [32, 1, 21], "ok": 1}
+{"fn": "wm_clip_button", "args": [32, 24, 6], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 6, 24], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 25, 6], "ok": 2}
+{"fn": "wm_clip_button", "args": [32, 6, 25], "ok": 1}
+{"fn": "wm_clip_button", "args": [32, 26, 6], "ok": 2}
+{"fn": "wm_clip_button", "args": [32, 6, 26], "ok": 1}
+{"fn": "wm_clip_button", "args": [32, 29, 11], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 11, 29], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 30, 11], "ok": 2}
+{"fn": "wm_clip_button", "args": [32, 11, 30], "ok": 1}
+{"fn": "wm_clip_button", "args": [32, 30, 12], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 12, 30], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 31, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, -1, 31], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 31, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [32, 0, 31], "ok": 1}
+{"fn": "wm_clip_button", "args": [32, 31, 11], "ok": 2}
+{"fn": "wm_clip_button", "args": [32, 11, 31], "ok": 1}
+{"fn": "wm_clip_button", "args": [32, 31, 12], "ok": 2}
+{"fn": "wm_clip_button", "args": [32, 12, 31], "ok": 1}
+{"fn": "wm_clip_button", "args": [32, 31, 13], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 13, 31], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 31, 31], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 31, 31], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 32, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 0, 32], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 32, 12], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 12, 32], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 32, 13], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 13, 32], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 33, 13], "ok": 0}
+{"fn": "wm_clip_button", "args": [32, 13, 33], "ok": 0}
+{"fn": "wm_clip_size", "args": [40], "ok": 14}
+{"fn": "wm_clip_triangle", "args": [40, 1, 0], "ok": {"x0": 5, "y0": 36, "x1": 5, "y1": 34, "x2": 3, "y2": 34}}
+{"fn": "wm_clip_triangle", "args": [40, 1, 1], "ok": {"x0": 1, "y0": 26, "x1": 14, "y1": 38, "x2": 1, "y2": 38}}
+{"fn": "wm_clip_triangle", "args": [40, 2, 0], "ok": {"x0": 36, "y0": 5, "x1": 34, "y1": 5, "x2": 34, "y2": 3}}
+{"fn": "wm_clip_triangle", "args": [40, 2, 1], "ok": {"x0": 27, "y0": 1, "x1": 38, "y1": 1, "x2": 38, "y2": 13}}
+{"fn": "wm_clip_bevel", "args": [40, 0], "ok": {"x0": 25, "y0": 0, "x1": 38, "y1": 13, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [40, 1], "ok": {"x0": 24, "y0": 0, "x1": 39, "y1": 15, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [40, 2], "ok": {"x0": 25, "y0": 2, "x1": 37, "y1": 14, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [40, 3], "ok": {"x0": 34, "y0": 4, "x1": 35, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [40, 4], "ok": {"x0": 35, "y0": 5, "x1": 35, "y1": 5, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [40, 5], "ok": {"x0": 35, "y0": 4, "x1": 35, "y1": 5, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [40, 6], "ok": {"x0": 2, "y0": 27, "x1": 12, "y1": 37, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [40, 7], "ok": {"x0": 0, "y0": 24, "x1": 15, "y1": 39, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [40, 8], "ok": {"x0": 0, "y0": 23, "x1": 15, "y1": 38, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [40, 9], "ok": {"x0": 4, "y0": 34, "x1": 4, "y1": 35, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [40, 10], "ok": {"x0": 5, "y0": 35, "x1": 5, "y1": 35, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [40, 11], "ok": {"x0": 4, "y0": 35, "x1": 5, "y1": 35, "effect": 80}}
+{"fn": "wm_clip_button", "args": [40, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 20, 20], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 20, 20], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 23, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 0, 23], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 24, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [40, 0, 24], "ok": 1}
+{"fn": "wm_clip_button", "args": [40, 24, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 1, 24], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 25, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [40, 0, 25], "ok": 1}
+{"fn": "wm_clip_button", "args": [40, 25, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [40, 1, 25], "ok": 1}
+{"fn": "wm_clip_button", "args": [40, 26, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [40, 1, 26], "ok": 1}
+{"fn": "wm_clip_button", "args": [40, 30, 7], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 7, 30], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 31, 7], "ok": 2}
+{"fn": "wm_clip_button", "args": [40, 7, 31], "ok": 1}
+{"fn": "wm_clip_button", "args": [40, 32, 7], "ok": 2}
+{"fn": "wm_clip_button", "args": [40, 7, 32], "ok": 1}
+{"fn": "wm_clip_button", "args": [40, 37, 14], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 14, 37], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 38, 14], "ok": 2}
+{"fn": "wm_clip_button", "args": [40, 14, 38], "ok": 1}
+{"fn": "wm_clip_button", "args": [40, 38, 15], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 15, 38], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 39, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, -1, 39], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 39, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [40, 0, 39], "ok": 1}
+{"fn": "wm_clip_button", "args": [40, 39, 14], "ok": 2}
+{"fn": "wm_clip_button", "args": [40, 14, 39], "ok": 1}
+{"fn": "wm_clip_button", "args": [40, 39, 15], "ok": 2}
+{"fn": "wm_clip_button", "args": [40, 15, 39], "ok": 1}
+{"fn": "wm_clip_button", "args": [40, 39, 16], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 16, 39], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 39, 39], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 39, 39], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 40, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 0, 40], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 40, 15], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 15, 40], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 40, 16], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 16, 40], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 41, 16], "ok": 0}
+{"fn": "wm_clip_button", "args": [40, 16, 41], "ok": 0}
+{"fn": "wm_clip_size", "args": [48], "ok": 17}
+{"fn": "wm_clip_triangle", "args": [48, 1, 0], "ok": {"x0": 5, "y0": 41, "x1": 5, "y1": 42, "x2": 6, "y2": 42}}
+{"fn": "wm_clip_triangle", "args": [48, 1, 1], "ok": {"x0": 1, "y0": 31, "x1": 17, "y1": 46, "x2": 1, "y2": 46}}
+{"fn": "wm_clip_triangle", "args": [48, 2, 0], "ok": {"x0": 41, "y0": 5, "x1": 42, "y1": 5, "x2": 42, "y2": 6}}
+{"fn": "wm_clip_triangle", "args": [48, 2, 1], "ok": {"x0": 32, "y0": 1, "x1": 46, "y1": 1, "x2": 46, "y2": 16}}
+{"fn": "wm_clip_bevel", "args": [48, 0], "ok": {"x0": 30, "y0": 0, "x1": 46, "y1": 16, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [48, 1], "ok": {"x0": 29, "y0": 0, "x1": 47, "y1": 18, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [48, 2], "ok": {"x0": 30, "y0": 2, "x1": 45, "y1": 17, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [48, 3], "ok": {"x0": 39, "y0": 4, "x1": 43, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [48, 4], "ok": {"x0": 40, "y0": 5, "x1": 43, "y1": 8, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [48, 5], "ok": {"x0": 43, "y0": 4, "x1": 43, "y1": 8, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [48, 6], "ok": {"x0": 2, "y0": 32, "x1": 15, "y1": 45, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [48, 7], "ok": {"x0": 0, "y0": 29, "x1": 18, "y1": 47, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [48, 8], "ok": {"x0": 0, "y0": 28, "x1": 18, "y1": 46, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [48, 9], "ok": {"x0": 4, "y0": 39, "x1": 4, "y1": 43, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [48, 10], "ok": {"x0": 5, "y0": 40, "x1": 8, "y1": 43, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [48, 11], "ok": {"x0": 4, "y0": 43, "x1": 8, "y1": 43, "effect": 80}}
+{"fn": "wm_clip_button", "args": [48, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 24, 24], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 24, 24], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 28, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 0, 28], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 29, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [48, 0, 29], "ok": 1}
+{"fn": "wm_clip_button", "args": [48, 29, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 1, 29], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 30, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [48, 0, 30], "ok": 1}
+{"fn": "wm_clip_button", "args": [48, 30, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [48, 1, 30], "ok": 1}
+{"fn": "wm_clip_button", "args": [48, 31, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [48, 1, 31], "ok": 1}
+{"fn": "wm_clip_button", "args": [48, 37, 9], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 9, 37], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 38, 9], "ok": 2}
+{"fn": "wm_clip_button", "args": [48, 9, 38], "ok": 1}
+{"fn": "wm_clip_button", "args": [48, 39, 9], "ok": 2}
+{"fn": "wm_clip_button", "args": [48, 9, 39], "ok": 1}
+{"fn": "wm_clip_button", "args": [48, 45, 17], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 17, 45], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 46, 17], "ok": 2}
+{"fn": "wm_clip_button", "args": [48, 17, 46], "ok": 1}
+{"fn": "wm_clip_button", "args": [48, 46, 18], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 18, 46], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 47, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, -1, 47], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 47, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [48, 0, 47], "ok": 1}
+{"fn": "wm_clip_button", "args": [48, 47, 17], "ok": 2}
+{"fn": "wm_clip_button", "args": [48, 17, 47], "ok": 1}
+{"fn": "wm_clip_button", "args": [48, 47, 18], "ok": 2}
+{"fn": "wm_clip_button", "args": [48, 18, 47], "ok": 1}
+{"fn": "wm_clip_button", "args": [48, 47, 19], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 19, 47], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 47, 47], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 47, 47], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 48, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 0, 48], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 48, 18], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 18, 48], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 48, 19], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 19, 48], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 49, 19], "ok": 0}
+{"fn": "wm_clip_button", "args": [48, 19, 49], "ok": 0}
+{"fn": "wm_clip_size", "args": [56], "ok": 20}
+{"fn": "wm_clip_triangle", "args": [56, 1, 0], "ok": {"x0": 5, "y0": 46, "x1": 5, "y1": 50, "x2": 9, "y2": 50}}
+{"fn": "wm_clip_triangle", "args": [56, 1, 1], "ok": {"x0": 1, "y0": 36, "x1": 20, "y1": 54, "x2": 1, "y2": 54}}
+{"fn": "wm_clip_triangle", "args": [56, 2, 0], "ok": {"x0": 46, "y0": 5, "x1": 50, "y1": 5, "x2": 50, "y2": 9}}
+{"fn": "wm_clip_triangle", "args": [56, 2, 1], "ok": {"x0": 37, "y0": 1, "x1": 54, "y1": 1, "x2": 54, "y2": 19}}
+{"fn": "wm_clip_bevel", "args": [56, 0], "ok": {"x0": 35, "y0": 0, "x1": 54, "y1": 19, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [56, 1], "ok": {"x0": 34, "y0": 0, "x1": 55, "y1": 21, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [56, 2], "ok": {"x0": 35, "y0": 2, "x1": 53, "y1": 20, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [56, 3], "ok": {"x0": 44, "y0": 4, "x1": 51, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [56, 4], "ok": {"x0": 45, "y0": 5, "x1": 51, "y1": 11, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [56, 5], "ok": {"x0": 51, "y0": 4, "x1": 51, "y1": 11, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [56, 6], "ok": {"x0": 2, "y0": 37, "x1": 18, "y1": 53, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [56, 7], "ok": {"x0": 0, "y0": 34, "x1": 21, "y1": 55, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [56, 8], "ok": {"x0": 0, "y0": 33, "x1": 21, "y1": 54, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [56, 9], "ok": {"x0": 4, "y0": 44, "x1": 4, "y1": 51, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [56, 10], "ok": {"x0": 5, "y0": 45, "x1": 11, "y1": 51, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [56, 11], "ok": {"x0": 4, "y0": 51, "x1": 11, "y1": 51, "effect": 80}}
+{"fn": "wm_clip_button", "args": [56, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 28, 28], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 28, 28], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 33, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 0, 33], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 34, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [56, 0, 34], "ok": 1}
+{"fn": "wm_clip_button", "args": [56, 34, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 1, 34], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 35, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [56, 0, 35], "ok": 1}
+{"fn": "wm_clip_button", "args": [56, 35, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [56, 1, 35], "ok": 1}
+{"fn": "wm_clip_button", "args": [56, 36, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [56, 1, 36], "ok": 1}
+{"fn": "wm_clip_button", "args": [56, 43, 10], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 10, 43], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 44, 10], "ok": 2}
+{"fn": "wm_clip_button", "args": [56, 10, 44], "ok": 1}
+{"fn": "wm_clip_button", "args": [56, 45, 10], "ok": 2}
+{"fn": "wm_clip_button", "args": [56, 10, 45], "ok": 1}
+{"fn": "wm_clip_button", "args": [56, 53, 20], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 20, 53], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 54, 20], "ok": 2}
+{"fn": "wm_clip_button", "args": [56, 20, 54], "ok": 1}
+{"fn": "wm_clip_button", "args": [56, 54, 21], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 21, 54], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 55, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, -1, 55], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 55, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [56, 0, 55], "ok": 1}
+{"fn": "wm_clip_button", "args": [56, 55, 20], "ok": 2}
+{"fn": "wm_clip_button", "args": [56, 20, 55], "ok": 1}
+{"fn": "wm_clip_button", "args": [56, 55, 21], "ok": 2}
+{"fn": "wm_clip_button", "args": [56, 21, 55], "ok": 1}
+{"fn": "wm_clip_button", "args": [56, 55, 22], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 22, 55], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 55, 55], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 55, 55], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 56, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 0, 56], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 56, 21], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 21, 56], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 56, 22], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 22, 56], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 57, 22], "ok": 0}
+{"fn": "wm_clip_button", "args": [56, 22, 57], "ok": 0}
+{"fn": "wm_clip_size", "args": [63], "ok": 22}
+{"fn": "wm_clip_triangle", "args": [63, 1, 0], "ok": {"x0": 5, "y0": 51, "x1": 5, "y1": 57, "x2": 11, "y2": 57}}
+{"fn": "wm_clip_triangle", "args": [63, 1, 1], "ok": {"x0": 1, "y0": 41, "x1": 22, "y1": 61, "x2": 1, "y2": 61}}
+{"fn": "wm_clip_triangle", "args": [63, 2, 0], "ok": {"x0": 51, "y0": 5, "x1": 57, "y1": 5, "x2": 57, "y2": 11}}
+{"fn": "wm_clip_triangle", "args": [63, 2, 1], "ok": {"x0": 42, "y0": 1, "x1": 61, "y1": 1, "x2": 61, "y2": 21}}
+{"fn": "wm_clip_bevel", "args": [63, 0], "ok": {"x0": 40, "y0": 0, "x1": 61, "y1": 21, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [63, 1], "ok": {"x0": 39, "y0": 0, "x1": 62, "y1": 23, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [63, 2], "ok": {"x0": 40, "y0": 2, "x1": 60, "y1": 22, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [63, 3], "ok": {"x0": 49, "y0": 4, "x1": 58, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [63, 4], "ok": {"x0": 50, "y0": 5, "x1": 58, "y1": 13, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [63, 5], "ok": {"x0": 58, "y0": 4, "x1": 58, "y1": 13, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [63, 6], "ok": {"x0": 2, "y0": 42, "x1": 20, "y1": 60, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [63, 7], "ok": {"x0": 0, "y0": 39, "x1": 23, "y1": 62, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [63, 8], "ok": {"x0": 0, "y0": 38, "x1": 23, "y1": 61, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [63, 9], "ok": {"x0": 4, "y0": 49, "x1": 4, "y1": 58, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [63, 10], "ok": {"x0": 5, "y0": 50, "x1": 13, "y1": 58, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [63, 11], "ok": {"x0": 4, "y0": 58, "x1": 13, "y1": 58, "effect": 80}}
+{"fn": "wm_clip_button", "args": [63, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 31, 31], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 31, 31], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 37, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 0, 37], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 38, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [63, 0, 38], "ok": 1}
+{"fn": "wm_clip_button", "args": [63, 38, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 1, 38], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 39, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [63, 0, 39], "ok": 1}
+{"fn": "wm_clip_button", "args": [63, 39, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [63, 1, 39], "ok": 1}
+{"fn": "wm_clip_button", "args": [63, 40, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [63, 1, 40], "ok": 1}
+{"fn": "wm_clip_button", "args": [63, 49, 12], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 12, 49], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 50, 12], "ok": 2}
+{"fn": "wm_clip_button", "args": [63, 12, 50], "ok": 1}
+{"fn": "wm_clip_button", "args": [63, 51, 12], "ok": 2}
+{"fn": "wm_clip_button", "args": [63, 12, 51], "ok": 1}
+{"fn": "wm_clip_button", "args": [63, 60, 23], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 23, 60], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 61, 23], "ok": 2}
+{"fn": "wm_clip_button", "args": [63, 23, 61], "ok": 1}
+{"fn": "wm_clip_button", "args": [63, 61, 24], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 24, 61], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 62, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, -1, 62], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 62, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [63, 0, 62], "ok": 1}
+{"fn": "wm_clip_button", "args": [63, 62, 23], "ok": 2}
+{"fn": "wm_clip_button", "args": [63, 23, 62], "ok": 1}
+{"fn": "wm_clip_button", "args": [63, 62, 24], "ok": 2}
+{"fn": "wm_clip_button", "args": [63, 24, 62], "ok": 1}
+{"fn": "wm_clip_button", "args": [63, 62, 25], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 25, 62], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 62, 62], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 62, 62], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 63, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 0, 63], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 63, 24], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 24, 63], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 63, 25], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 25, 63], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 64, 25], "ok": 0}
+{"fn": "wm_clip_button", "args": [63, 25, 64], "ok": 0}
+{"fn": "wm_clip_size", "args": [64], "ok": 23}
+{"fn": "wm_clip_triangle", "args": [64, 1, 0], "ok": {"x0": 5, "y0": 51, "x1": 5, "y1": 58, "x2": 12, "y2": 58}}
+{"fn": "wm_clip_triangle", "args": [64, 1, 1], "ok": {"x0": 1, "y0": 41, "x1": 23, "y1": 62, "x2": 1, "y2": 62}}
+{"fn": "wm_clip_triangle", "args": [64, 2, 0], "ok": {"x0": 51, "y0": 5, "x1": 58, "y1": 5, "x2": 58, "y2": 12}}
+{"fn": "wm_clip_triangle", "args": [64, 2, 1], "ok": {"x0": 42, "y0": 1, "x1": 62, "y1": 1, "x2": 62, "y2": 22}}
+{"fn": "wm_clip_bevel", "args": [64, 0], "ok": {"x0": 40, "y0": 0, "x1": 62, "y1": 22, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [64, 1], "ok": {"x0": 39, "y0": 0, "x1": 63, "y1": 24, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [64, 2], "ok": {"x0": 40, "y0": 2, "x1": 61, "y1": 23, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [64, 3], "ok": {"x0": 49, "y0": 4, "x1": 59, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [64, 4], "ok": {"x0": 50, "y0": 5, "x1": 59, "y1": 14, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [64, 5], "ok": {"x0": 59, "y0": 4, "x1": 59, "y1": 14, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [64, 6], "ok": {"x0": 2, "y0": 42, "x1": 21, "y1": 61, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [64, 7], "ok": {"x0": 0, "y0": 39, "x1": 24, "y1": 63, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [64, 8], "ok": {"x0": 0, "y0": 38, "x1": 24, "y1": 62, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [64, 9], "ok": {"x0": 4, "y0": 49, "x1": 4, "y1": 59, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [64, 10], "ok": {"x0": 5, "y0": 50, "x1": 14, "y1": 59, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [64, 11], "ok": {"x0": 4, "y0": 59, "x1": 14, "y1": 59, "effect": 80}}
+{"fn": "wm_clip_button", "args": [64, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 32, 32], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 32, 32], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 37, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 0, 37], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 38, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [64, 0, 38], "ok": 1}
+{"fn": "wm_clip_button", "args": [64, 38, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 1, 38], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 39, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [64, 0, 39], "ok": 1}
+{"fn": "wm_clip_button", "args": [64, 39, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [64, 1, 39], "ok": 1}
+{"fn": "wm_clip_button", "args": [64, 40, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [64, 1, 40], "ok": 1}
+{"fn": "wm_clip_button", "args": [64, 49, 12], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 12, 49], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 50, 12], "ok": 2}
+{"fn": "wm_clip_button", "args": [64, 12, 50], "ok": 1}
+{"fn": "wm_clip_button", "args": [64, 51, 12], "ok": 2}
+{"fn": "wm_clip_button", "args": [64, 12, 51], "ok": 1}
+{"fn": "wm_clip_button", "args": [64, 61, 24], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 24, 61], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 62, 24], "ok": 2}
+{"fn": "wm_clip_button", "args": [64, 24, 62], "ok": 1}
+{"fn": "wm_clip_button", "args": [64, 62, 25], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 25, 62], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 63, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, -1, 63], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 63, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [64, 0, 63], "ok": 1}
+{"fn": "wm_clip_button", "args": [64, 63, 24], "ok": 2}
+{"fn": "wm_clip_button", "args": [64, 24, 63], "ok": 1}
+{"fn": "wm_clip_button", "args": [64, 63, 25], "ok": 2}
+{"fn": "wm_clip_button", "args": [64, 25, 63], "ok": 1}
+{"fn": "wm_clip_button", "args": [64, 63, 26], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 26, 63], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 63, 63], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 63, 63], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 64, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 0, 64], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 64, 25], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 25, 64], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 64, 26], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 26, 64], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 65, 26], "ok": 0}
+{"fn": "wm_clip_button", "args": [64, 26, 65], "ok": 0}
+{"fn": "wm_clip_size", "args": [65], "ok": 23}
+{"fn": "wm_clip_triangle", "args": [65, 1, 0], "ok": {"x0": 5, "y0": 52, "x1": 5, "y1": 59, "x2": 12, "y2": 59}}
+{"fn": "wm_clip_triangle", "args": [65, 1, 1], "ok": {"x0": 1, "y0": 42, "x1": 23, "y1": 63, "x2": 1, "y2": 63}}
+{"fn": "wm_clip_triangle", "args": [65, 2, 0], "ok": {"x0": 52, "y0": 5, "x1": 59, "y1": 5, "x2": 59, "y2": 12}}
+{"fn": "wm_clip_triangle", "args": [65, 2, 1], "ok": {"x0": 43, "y0": 1, "x1": 63, "y1": 1, "x2": 63, "y2": 22}}
+{"fn": "wm_clip_bevel", "args": [65, 0], "ok": {"x0": 41, "y0": 0, "x1": 63, "y1": 22, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [65, 1], "ok": {"x0": 40, "y0": 0, "x1": 64, "y1": 24, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [65, 2], "ok": {"x0": 41, "y0": 2, "x1": 62, "y1": 23, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [65, 3], "ok": {"x0": 50, "y0": 4, "x1": 60, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [65, 4], "ok": {"x0": 51, "y0": 5, "x1": 60, "y1": 14, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [65, 5], "ok": {"x0": 60, "y0": 4, "x1": 60, "y1": 14, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [65, 6], "ok": {"x0": 2, "y0": 43, "x1": 21, "y1": 62, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [65, 7], "ok": {"x0": 0, "y0": 40, "x1": 24, "y1": 64, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [65, 8], "ok": {"x0": 0, "y0": 39, "x1": 24, "y1": 63, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [65, 9], "ok": {"x0": 4, "y0": 50, "x1": 4, "y1": 60, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [65, 10], "ok": {"x0": 5, "y0": 51, "x1": 14, "y1": 60, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [65, 11], "ok": {"x0": 4, "y0": 60, "x1": 14, "y1": 60, "effect": 80}}
+{"fn": "wm_clip_button", "args": [65, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 32, 32], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 32, 32], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 38, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 0, 38], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 39, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [65, 0, 39], "ok": 1}
+{"fn": "wm_clip_button", "args": [65, 39, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 1, 39], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 40, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [65, 0, 40], "ok": 1}
+{"fn": "wm_clip_button", "args": [65, 40, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [65, 1, 40], "ok": 1}
+{"fn": "wm_clip_button", "args": [65, 41, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [65, 1, 41], "ok": 1}
+{"fn": "wm_clip_button", "args": [65, 50, 12], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 12, 50], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 51, 12], "ok": 2}
+{"fn": "wm_clip_button", "args": [65, 12, 51], "ok": 1}
+{"fn": "wm_clip_button", "args": [65, 52, 12], "ok": 2}
+{"fn": "wm_clip_button", "args": [65, 12, 52], "ok": 1}
+{"fn": "wm_clip_button", "args": [65, 62, 24], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 24, 62], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 63, 24], "ok": 2}
+{"fn": "wm_clip_button", "args": [65, 24, 63], "ok": 1}
+{"fn": "wm_clip_button", "args": [65, 63, 25], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 25, 63], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 64, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, -1, 64], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 64, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [65, 0, 64], "ok": 1}
+{"fn": "wm_clip_button", "args": [65, 64, 24], "ok": 2}
+{"fn": "wm_clip_button", "args": [65, 24, 64], "ok": 1}
+{"fn": "wm_clip_button", "args": [65, 64, 25], "ok": 2}
+{"fn": "wm_clip_button", "args": [65, 25, 64], "ok": 1}
+{"fn": "wm_clip_button", "args": [65, 64, 26], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 26, 64], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 64, 64], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 64, 64], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 65, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 0, 65], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 65, 25], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 25, 65], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 65, 26], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 26, 65], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 66, 26], "ok": 0}
+{"fn": "wm_clip_button", "args": [65, 26, 66], "ok": 0}
+{"fn": "wm_clip_size", "args": [72], "ok": 25}
+{"fn": "wm_clip_triangle", "args": [72, 1, 0], "ok": {"x0": 5, "y0": 57, "x1": 5, "y1": 66, "x2": 14, "y2": 66}}
+{"fn": "wm_clip_triangle", "args": [72, 1, 1], "ok": {"x0": 1, "y0": 47, "x1": 25, "y1": 70, "x2": 1, "y2": 70}}
+{"fn": "wm_clip_triangle", "args": [72, 2, 0], "ok": {"x0": 57, "y0": 5, "x1": 66, "y1": 5, "x2": 66, "y2": 14}}
+{"fn": "wm_clip_triangle", "args": [72, 2, 1], "ok": {"x0": 48, "y0": 1, "x1": 70, "y1": 1, "x2": 70, "y2": 24}}
+{"fn": "wm_clip_bevel", "args": [72, 0], "ok": {"x0": 46, "y0": 0, "x1": 70, "y1": 24, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [72, 1], "ok": {"x0": 45, "y0": 0, "x1": 71, "y1": 26, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [72, 2], "ok": {"x0": 46, "y0": 2, "x1": 69, "y1": 25, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [72, 3], "ok": {"x0": 55, "y0": 4, "x1": 67, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [72, 4], "ok": {"x0": 56, "y0": 5, "x1": 67, "y1": 16, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [72, 5], "ok": {"x0": 67, "y0": 4, "x1": 67, "y1": 16, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [72, 6], "ok": {"x0": 2, "y0": 48, "x1": 23, "y1": 69, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [72, 7], "ok": {"x0": 0, "y0": 45, "x1": 26, "y1": 71, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [72, 8], "ok": {"x0": 0, "y0": 44, "x1": 26, "y1": 70, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [72, 9], "ok": {"x0": 4, "y0": 55, "x1": 4, "y1": 67, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [72, 10], "ok": {"x0": 5, "y0": 56, "x1": 16, "y1": 67, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [72, 11], "ok": {"x0": 4, "y0": 67, "x1": 16, "y1": 67, "effect": 80}}
+{"fn": "wm_clip_button", "args": [72, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 36, 36], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 36, 36], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 42, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 0, 42], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 43, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [72, 0, 43], "ok": 1}
+{"fn": "wm_clip_button", "args": [72, 43, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 1, 43], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 44, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [72, 0, 44], "ok": 1}
+{"fn": "wm_clip_button", "args": [72, 44, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [72, 1, 44], "ok": 1}
+{"fn": "wm_clip_button", "args": [72, 45, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [72, 1, 45], "ok": 1}
+{"fn": "wm_clip_button", "args": [72, 56, 14], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 14, 56], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 57, 14], "ok": 2}
+{"fn": "wm_clip_button", "args": [72, 14, 57], "ok": 1}
+{"fn": "wm_clip_button", "args": [72, 58, 14], "ok": 2}
+{"fn": "wm_clip_button", "args": [72, 14, 58], "ok": 1}
+{"fn": "wm_clip_button", "args": [72, 69, 27], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 27, 69], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 70, 27], "ok": 2}
+{"fn": "wm_clip_button", "args": [72, 27, 70], "ok": 1}
+{"fn": "wm_clip_button", "args": [72, 70, 28], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 28, 70], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 71, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, -1, 71], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 71, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [72, 0, 71], "ok": 1}
+{"fn": "wm_clip_button", "args": [72, 71, 27], "ok": 2}
+{"fn": "wm_clip_button", "args": [72, 27, 71], "ok": 1}
+{"fn": "wm_clip_button", "args": [72, 71, 28], "ok": 2}
+{"fn": "wm_clip_button", "args": [72, 28, 71], "ok": 1}
+{"fn": "wm_clip_button", "args": [72, 71, 29], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 29, 71], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 71, 71], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 71, 71], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 72, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 0, 72], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 72, 28], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 28, 72], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 72, 29], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 29, 72], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 73, 29], "ok": 0}
+{"fn": "wm_clip_button", "args": [72, 29, 73], "ok": 0}
+{"fn": "wm_clip_size", "args": [80], "ok": 28}
+{"fn": "wm_clip_triangle", "args": [80, 1, 0], "ok": {"x0": 5, "y0": 62, "x1": 5, "y1": 74, "x2": 17, "y2": 74}}
+{"fn": "wm_clip_triangle", "args": [80, 1, 1], "ok": {"x0": 1, "y0": 52, "x1": 28, "y1": 78, "x2": 1, "y2": 78}}
+{"fn": "wm_clip_triangle", "args": [80, 2, 0], "ok": {"x0": 62, "y0": 5, "x1": 74, "y1": 5, "x2": 74, "y2": 17}}
+{"fn": "wm_clip_triangle", "args": [80, 2, 1], "ok": {"x0": 53, "y0": 1, "x1": 78, "y1": 1, "x2": 78, "y2": 27}}
+{"fn": "wm_clip_bevel", "args": [80, 0], "ok": {"x0": 51, "y0": 0, "x1": 78, "y1": 27, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [80, 1], "ok": {"x0": 50, "y0": 0, "x1": 79, "y1": 29, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [80, 2], "ok": {"x0": 51, "y0": 2, "x1": 77, "y1": 28, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [80, 3], "ok": {"x0": 60, "y0": 4, "x1": 75, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [80, 4], "ok": {"x0": 61, "y0": 5, "x1": 75, "y1": 19, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [80, 5], "ok": {"x0": 75, "y0": 4, "x1": 75, "y1": 19, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [80, 6], "ok": {"x0": 2, "y0": 53, "x1": 26, "y1": 77, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [80, 7], "ok": {"x0": 0, "y0": 50, "x1": 29, "y1": 79, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [80, 8], "ok": {"x0": 0, "y0": 49, "x1": 29, "y1": 78, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [80, 9], "ok": {"x0": 4, "y0": 60, "x1": 4, "y1": 75, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [80, 10], "ok": {"x0": 5, "y0": 61, "x1": 19, "y1": 75, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [80, 11], "ok": {"x0": 4, "y0": 75, "x1": 19, "y1": 75, "effect": 80}}
+{"fn": "wm_clip_button", "args": [80, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 40, 40], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 40, 40], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 47, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 0, 47], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 48, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [80, 0, 48], "ok": 1}
+{"fn": "wm_clip_button", "args": [80, 48, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 1, 48], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 49, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [80, 0, 49], "ok": 1}
+{"fn": "wm_clip_button", "args": [80, 49, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [80, 1, 49], "ok": 1}
+{"fn": "wm_clip_button", "args": [80, 50, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [80, 1, 50], "ok": 1}
+{"fn": "wm_clip_button", "args": [80, 62, 15], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 15, 62], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 63, 15], "ok": 2}
+{"fn": "wm_clip_button", "args": [80, 15, 63], "ok": 1}
+{"fn": "wm_clip_button", "args": [80, 64, 15], "ok": 2}
+{"fn": "wm_clip_button", "args": [80, 15, 64], "ok": 1}
+{"fn": "wm_clip_button", "args": [80, 77, 30], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 30, 77], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 78, 30], "ok": 2}
+{"fn": "wm_clip_button", "args": [80, 30, 78], "ok": 1}
+{"fn": "wm_clip_button", "args": [80, 78, 31], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 31, 78], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 79, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, -1, 79], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 79, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [80, 0, 79], "ok": 1}
+{"fn": "wm_clip_button", "args": [80, 79, 30], "ok": 2}
+{"fn": "wm_clip_button", "args": [80, 30, 79], "ok": 1}
+{"fn": "wm_clip_button", "args": [80, 79, 31], "ok": 2}
+{"fn": "wm_clip_button", "args": [80, 31, 79], "ok": 1}
+{"fn": "wm_clip_button", "args": [80, 79, 32], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 32, 79], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 79, 79], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 79, 79], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 80, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 0, 80], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 80, 31], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 31, 80], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 80, 32], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 32, 80], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 81, 32], "ok": 0}
+{"fn": "wm_clip_button", "args": [80, 32, 81], "ok": 0}
+{"fn": "wm_clip_size", "args": [96], "ok": 34}
+{"fn": "wm_clip_triangle", "args": [96, 1, 0], "ok": {"x0": 5, "y0": 72, "x1": 5, "y1": 90, "x2": 23, "y2": 90}}
+{"fn": "wm_clip_triangle", "args": [96, 1, 1], "ok": {"x0": 1, "y0": 62, "x1": 34, "y1": 94, "x2": 1, "y2": 94}}
+{"fn": "wm_clip_triangle", "args": [96, 2, 0], "ok": {"x0": 72, "y0": 5, "x1": 90, "y1": 5, "x2": 90, "y2": 23}}
+{"fn": "wm_clip_triangle", "args": [96, 2, 1], "ok": {"x0": 63, "y0": 1, "x1": 94, "y1": 1, "x2": 94, "y2": 33}}
+{"fn": "wm_clip_bevel", "args": [96, 0], "ok": {"x0": 61, "y0": 0, "x1": 94, "y1": 33, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [96, 1], "ok": {"x0": 60, "y0": 0, "x1": 95, "y1": 35, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [96, 2], "ok": {"x0": 61, "y0": 2, "x1": 93, "y1": 34, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [96, 3], "ok": {"x0": 70, "y0": 4, "x1": 91, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [96, 4], "ok": {"x0": 71, "y0": 5, "x1": 91, "y1": 25, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [96, 5], "ok": {"x0": 91, "y0": 4, "x1": 91, "y1": 25, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [96, 6], "ok": {"x0": 2, "y0": 63, "x1": 32, "y1": 93, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [96, 7], "ok": {"x0": 0, "y0": 60, "x1": 35, "y1": 95, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [96, 8], "ok": {"x0": 0, "y0": 59, "x1": 35, "y1": 94, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [96, 9], "ok": {"x0": 4, "y0": 70, "x1": 4, "y1": 91, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [96, 10], "ok": {"x0": 5, "y0": 71, "x1": 25, "y1": 91, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [96, 11], "ok": {"x0": 4, "y0": 91, "x1": 25, "y1": 91, "effect": 80}}
+{"fn": "wm_clip_button", "args": [96, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 48, 48], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 48, 48], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 57, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 0, 57], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 58, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [96, 0, 58], "ok": 1}
+{"fn": "wm_clip_button", "args": [96, 58, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 1, 58], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 59, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [96, 0, 59], "ok": 1}
+{"fn": "wm_clip_button", "args": [96, 59, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [96, 1, 59], "ok": 1}
+{"fn": "wm_clip_button", "args": [96, 60, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [96, 1, 60], "ok": 1}
+{"fn": "wm_clip_button", "args": [96, 75, 18], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 18, 75], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 76, 18], "ok": 2}
+{"fn": "wm_clip_button", "args": [96, 18, 76], "ok": 1}
+{"fn": "wm_clip_button", "args": [96, 77, 18], "ok": 2}
+{"fn": "wm_clip_button", "args": [96, 18, 77], "ok": 1}
+{"fn": "wm_clip_button", "args": [96, 93, 36], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 36, 93], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 94, 36], "ok": 2}
+{"fn": "wm_clip_button", "args": [96, 36, 94], "ok": 1}
+{"fn": "wm_clip_button", "args": [96, 94, 37], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 37, 94], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 95, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, -1, 95], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 95, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [96, 0, 95], "ok": 1}
+{"fn": "wm_clip_button", "args": [96, 95, 36], "ok": 2}
+{"fn": "wm_clip_button", "args": [96, 36, 95], "ok": 1}
+{"fn": "wm_clip_button", "args": [96, 95, 37], "ok": 2}
+{"fn": "wm_clip_button", "args": [96, 37, 95], "ok": 1}
+{"fn": "wm_clip_button", "args": [96, 95, 38], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 38, 95], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 95, 95], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 95, 95], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 96, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 0, 96], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 96, 37], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 37, 96], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 96, 38], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 38, 96], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 97, 38], "ok": 0}
+{"fn": "wm_clip_button", "args": [96, 38, 97], "ok": 0}
+{"fn": "wm_clip_size", "args": [128], "ok": 46}
+{"fn": "wm_clip_triangle", "args": [128, 1, 0], "ok": {"x0": 5, "y0": 92, "x1": 5, "y1": 122, "x2": 35, "y2": 122}}
+{"fn": "wm_clip_triangle", "args": [128, 1, 1], "ok": {"x0": 1, "y0": 82, "x1": 46, "y1": 126, "x2": 1, "y2": 126}}
+{"fn": "wm_clip_triangle", "args": [128, 2, 0], "ok": {"x0": 92, "y0": 5, "x1": 122, "y1": 5, "x2": 122, "y2": 35}}
+{"fn": "wm_clip_triangle", "args": [128, 2, 1], "ok": {"x0": 83, "y0": 1, "x1": 126, "y1": 1, "x2": 126, "y2": 45}}
+{"fn": "wm_clip_bevel", "args": [128, 0], "ok": {"x0": 81, "y0": 0, "x1": 126, "y1": 45, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [128, 1], "ok": {"x0": 80, "y0": 0, "x1": 127, "y1": 47, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [128, 2], "ok": {"x0": 81, "y0": 2, "x1": 125, "y1": 46, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [128, 3], "ok": {"x0": 90, "y0": 4, "x1": 123, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [128, 4], "ok": {"x0": 91, "y0": 5, "x1": 123, "y1": 37, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [128, 5], "ok": {"x0": 123, "y0": 4, "x1": 123, "y1": 37, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [128, 6], "ok": {"x0": 2, "y0": 83, "x1": 44, "y1": 125, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [128, 7], "ok": {"x0": 0, "y0": 80, "x1": 47, "y1": 127, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [128, 8], "ok": {"x0": 0, "y0": 79, "x1": 47, "y1": 126, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [128, 9], "ok": {"x0": 4, "y0": 90, "x1": 4, "y1": 123, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [128, 10], "ok": {"x0": 5, "y0": 91, "x1": 37, "y1": 123, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [128, 11], "ok": {"x0": 4, "y0": 123, "x1": 37, "y1": 123, "effect": 80}}
+{"fn": "wm_clip_button", "args": [128, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 64, 64], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 64, 64], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 76, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 0, 76], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 77, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [128, 0, 77], "ok": 1}
+{"fn": "wm_clip_button", "args": [128, 77, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 1, 77], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 78, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [128, 0, 78], "ok": 1}
+{"fn": "wm_clip_button", "args": [128, 78, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [128, 1, 78], "ok": 1}
+{"fn": "wm_clip_button", "args": [128, 79, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [128, 1, 79], "ok": 1}
+{"fn": "wm_clip_button", "args": [128, 101, 25], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 25, 101], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 102, 25], "ok": 2}
+{"fn": "wm_clip_button", "args": [128, 25, 102], "ok": 1}
+{"fn": "wm_clip_button", "args": [128, 103, 25], "ok": 2}
+{"fn": "wm_clip_button", "args": [128, 25, 103], "ok": 1}
+{"fn": "wm_clip_button", "args": [128, 125, 49], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 49, 125], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 126, 49], "ok": 2}
+{"fn": "wm_clip_button", "args": [128, 49, 126], "ok": 1}
+{"fn": "wm_clip_button", "args": [128, 126, 50], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 50, 126], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 127, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, -1, 127], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 127, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [128, 0, 127], "ok": 1}
+{"fn": "wm_clip_button", "args": [128, 127, 49], "ok": 2}
+{"fn": "wm_clip_button", "args": [128, 49, 127], "ok": 1}
+{"fn": "wm_clip_button", "args": [128, 127, 50], "ok": 2}
+{"fn": "wm_clip_button", "args": [128, 50, 127], "ok": 1}
+{"fn": "wm_clip_button", "args": [128, 127, 51], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 51, 127], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 127, 127], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 127, 127], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 128, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 0, 128], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 128, 50], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 50, 128], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 128, 51], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 51, 128], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 129, 51], "ok": 0}
+{"fn": "wm_clip_button", "args": [128, 51, 129], "ok": 0}
+{"fn": "wm_clip_size", "args": [192], "ok": 69}
+{"fn": "wm_clip_triangle", "args": [192, 1, 0], "ok": {"x0": 5, "y0": 133, "x1": 5, "y1": 186, "x2": 58, "y2": 186}}
+{"fn": "wm_clip_triangle", "args": [192, 1, 1], "ok": {"x0": 1, "y0": 123, "x1": 69, "y1": 190, "x2": 1, "y2": 190}}
+{"fn": "wm_clip_triangle", "args": [192, 2, 0], "ok": {"x0": 133, "y0": 5, "x1": 186, "y1": 5, "x2": 186, "y2": 58}}
+{"fn": "wm_clip_triangle", "args": [192, 2, 1], "ok": {"x0": 124, "y0": 1, "x1": 190, "y1": 1, "x2": 190, "y2": 68}}
+{"fn": "wm_clip_bevel", "args": [192, 0], "ok": {"x0": 122, "y0": 0, "x1": 190, "y1": 68, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [192, 1], "ok": {"x0": 121, "y0": 0, "x1": 191, "y1": 70, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [192, 2], "ok": {"x0": 122, "y0": 2, "x1": 189, "y1": 69, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [192, 3], "ok": {"x0": 131, "y0": 4, "x1": 187, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [192, 4], "ok": {"x0": 132, "y0": 5, "x1": 187, "y1": 60, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [192, 5], "ok": {"x0": 187, "y0": 4, "x1": 187, "y1": 60, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [192, 6], "ok": {"x0": 2, "y0": 124, "x1": 67, "y1": 189, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [192, 7], "ok": {"x0": 0, "y0": 121, "x1": 70, "y1": 191, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [192, 8], "ok": {"x0": 0, "y0": 120, "x1": 70, "y1": 190, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [192, 9], "ok": {"x0": 4, "y0": 131, "x1": 4, "y1": 187, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [192, 10], "ok": {"x0": 5, "y0": 132, "x1": 60, "y1": 187, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [192, 11], "ok": {"x0": 4, "y0": 187, "x1": 60, "y1": 187, "effect": 80}}
+{"fn": "wm_clip_button", "args": [192, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 96, 96], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 96, 96], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 115, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 0, 115], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 116, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [192, 0, 116], "ok": 1}
+{"fn": "wm_clip_button", "args": [192, 116, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 1, 116], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 117, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [192, 0, 117], "ok": 1}
+{"fn": "wm_clip_button", "args": [192, 117, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [192, 1, 117], "ok": 1}
+{"fn": "wm_clip_button", "args": [192, 118, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [192, 1, 118], "ok": 1}
+{"fn": "wm_clip_button", "args": [192, 152, 37], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 37, 152], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 153, 37], "ok": 2}
+{"fn": "wm_clip_button", "args": [192, 37, 153], "ok": 1}
+{"fn": "wm_clip_button", "args": [192, 154, 37], "ok": 2}
+{"fn": "wm_clip_button", "args": [192, 37, 154], "ok": 1}
+{"fn": "wm_clip_button", "args": [192, 189, 74], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 74, 189], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 190, 74], "ok": 2}
+{"fn": "wm_clip_button", "args": [192, 74, 190], "ok": 1}
+{"fn": "wm_clip_button", "args": [192, 190, 75], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 75, 190], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 191, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, -1, 191], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 191, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [192, 0, 191], "ok": 1}
+{"fn": "wm_clip_button", "args": [192, 191, 74], "ok": 2}
+{"fn": "wm_clip_button", "args": [192, 74, 191], "ok": 1}
+{"fn": "wm_clip_button", "args": [192, 191, 75], "ok": 2}
+{"fn": "wm_clip_button", "args": [192, 75, 191], "ok": 1}
+{"fn": "wm_clip_button", "args": [192, 191, 76], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 76, 191], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 191, 191], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 191, 191], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 192, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 0, 192], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 192, 75], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 75, 192], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 192, 76], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 76, 192], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 193, 76], "ok": 0}
+{"fn": "wm_clip_button", "args": [192, 76, 193], "ok": 0}
+{"fn": "wm_clip_size", "args": [256], "ok": 92}
+{"fn": "wm_clip_triangle", "args": [256, 1, 0], "ok": {"x0": 5, "y0": 174, "x1": 5, "y1": 250, "x2": 81, "y2": 250}}
+{"fn": "wm_clip_triangle", "args": [256, 1, 1], "ok": {"x0": 1, "y0": 164, "x1": 92, "y1": 254, "x2": 1, "y2": 254}}
+{"fn": "wm_clip_triangle", "args": [256, 2, 0], "ok": {"x0": 174, "y0": 5, "x1": 250, "y1": 5, "x2": 250, "y2": 81}}
+{"fn": "wm_clip_triangle", "args": [256, 2, 1], "ok": {"x0": 165, "y0": 1, "x1": 254, "y1": 1, "x2": 254, "y2": 91}}
+{"fn": "wm_clip_bevel", "args": [256, 0], "ok": {"x0": 163, "y0": 0, "x1": 254, "y1": 91, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [256, 1], "ok": {"x0": 162, "y0": 0, "x1": 255, "y1": 93, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [256, 2], "ok": {"x0": 163, "y0": 2, "x1": 253, "y1": 92, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [256, 3], "ok": {"x0": 172, "y0": 4, "x1": 251, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [256, 4], "ok": {"x0": 173, "y0": 5, "x1": 251, "y1": 83, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [256, 5], "ok": {"x0": 251, "y0": 4, "x1": 251, "y1": 83, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [256, 6], "ok": {"x0": 2, "y0": 165, "x1": 90, "y1": 253, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [256, 7], "ok": {"x0": 0, "y0": 162, "x1": 93, "y1": 255, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [256, 8], "ok": {"x0": 0, "y0": 161, "x1": 93, "y1": 254, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [256, 9], "ok": {"x0": 4, "y0": 172, "x1": 4, "y1": 251, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [256, 10], "ok": {"x0": 5, "y0": 173, "x1": 83, "y1": 251, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [256, 11], "ok": {"x0": 4, "y0": 251, "x1": 83, "y1": 251, "effect": 80}}
+{"fn": "wm_clip_button", "args": [256, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 128, 128], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 128, 128], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 154, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 0, 154], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 155, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [256, 0, 155], "ok": 1}
+{"fn": "wm_clip_button", "args": [256, 155, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 1, 155], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 156, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [256, 0, 156], "ok": 1}
+{"fn": "wm_clip_button", "args": [256, 156, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [256, 1, 156], "ok": 1}
+{"fn": "wm_clip_button", "args": [256, 157, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [256, 1, 157], "ok": 1}
+{"fn": "wm_clip_button", "args": [256, 204, 50], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 50, 204], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 205, 50], "ok": 2}
+{"fn": "wm_clip_button", "args": [256, 50, 205], "ok": 1}
+{"fn": "wm_clip_button", "args": [256, 206, 50], "ok": 2}
+{"fn": "wm_clip_button", "args": [256, 50, 206], "ok": 1}
+{"fn": "wm_clip_button", "args": [256, 253, 99], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 99, 253], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 254, 99], "ok": 2}
+{"fn": "wm_clip_button", "args": [256, 99, 254], "ok": 1}
+{"fn": "wm_clip_button", "args": [256, 254, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 100, 254], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 255, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, -1, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 255, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [256, 0, 255], "ok": 1}
+{"fn": "wm_clip_button", "args": [256, 255, 99], "ok": 2}
+{"fn": "wm_clip_button", "args": [256, 99, 255], "ok": 1}
+{"fn": "wm_clip_button", "args": [256, 255, 100], "ok": 2}
+{"fn": "wm_clip_button", "args": [256, 100, 255], "ok": 1}
+{"fn": "wm_clip_button", "args": [256, 255, 101], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 101, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 255, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 255, 255], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 256, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 0, 256], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 256, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 100, 256], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 256, 101], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 101, 256], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 257, 101], "ok": 0}
+{"fn": "wm_clip_button", "args": [256, 101, 257], "ok": 0}
+{"fn": "wm_clip_size", "args": [512], "ok": 184}
+{"fn": "wm_clip_triangle", "args": [512, 1, 0], "ok": {"x0": 5, "y0": 338, "x1": 5, "y1": 506, "x2": 173, "y2": 506}}
+{"fn": "wm_clip_triangle", "args": [512, 1, 1], "ok": {"x0": 1, "y0": 328, "x1": 184, "y1": 510, "x2": 1, "y2": 510}}
+{"fn": "wm_clip_triangle", "args": [512, 2, 0], "ok": {"x0": 338, "y0": 5, "x1": 506, "y1": 5, "x2": 506, "y2": 173}}
+{"fn": "wm_clip_triangle", "args": [512, 2, 1], "ok": {"x0": 329, "y0": 1, "x1": 510, "y1": 1, "x2": 510, "y2": 183}}
+{"fn": "wm_clip_bevel", "args": [512, 0], "ok": {"x0": 327, "y0": 0, "x1": 510, "y1": 183, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [512, 1], "ok": {"x0": 326, "y0": 0, "x1": 511, "y1": 185, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [512, 2], "ok": {"x0": 327, "y0": 2, "x1": 509, "y1": 184, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [512, 3], "ok": {"x0": 336, "y0": 4, "x1": 507, "y1": 4, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [512, 4], "ok": {"x0": 337, "y0": 5, "x1": 507, "y1": 175, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [512, 5], "ok": {"x0": 507, "y0": 4, "x1": 507, "y1": 175, "effect": 80}}
+{"fn": "wm_clip_bevel", "args": [512, 6], "ok": {"x0": 2, "y0": 329, "x1": 182, "y1": 509, "effect": 60}}
+{"fn": "wm_clip_bevel", "args": [512, 7], "ok": {"x0": 0, "y0": 326, "x1": 185, "y1": 511, "effect": 0}}
+{"fn": "wm_clip_bevel", "args": [512, 8], "ok": {"x0": 0, "y0": 325, "x1": 185, "y1": 510, "effect": -80}}
+{"fn": "wm_clip_bevel", "args": [512, 9], "ok": {"x0": 4, "y0": 336, "x1": 4, "y1": 507, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [512, 10], "ok": {"x0": 5, "y0": 337, "x1": 175, "y1": 507, "effect": -60}}
+{"fn": "wm_clip_bevel", "args": [512, 11], "ok": {"x0": 4, "y0": 507, "x1": 175, "y1": 507, "effect": 80}}
+{"fn": "wm_clip_button", "args": [512, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 0, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 256, 256], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 256, 256], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 310, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 0, 310], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 311, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [512, 0, 311], "ok": 1}
+{"fn": "wm_clip_button", "args": [512, 311, 1], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 1, 311], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 312, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [512, 0, 312], "ok": 1}
+{"fn": "wm_clip_button", "args": [512, 312, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [512, 1, 312], "ok": 1}
+{"fn": "wm_clip_button", "args": [512, 313, 1], "ok": 2}
+{"fn": "wm_clip_button", "args": [512, 1, 313], "ok": 1}
+{"fn": "wm_clip_button", "args": [512, 410, 100], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 100, 410], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 411, 100], "ok": 2}
+{"fn": "wm_clip_button", "args": [512, 100, 411], "ok": 1}
+{"fn": "wm_clip_button", "args": [512, 412, 100], "ok": 2}
+{"fn": "wm_clip_button", "args": [512, 100, 412], "ok": 1}
+{"fn": "wm_clip_button", "args": [512, 509, 199], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 199, 509], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 510, 199], "ok": 2}
+{"fn": "wm_clip_button", "args": [512, 199, 510], "ok": 1}
+{"fn": "wm_clip_button", "args": [512, 510, 200], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 200, 510], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 511, -1], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, -1, 511], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 511, 0], "ok": 2}
+{"fn": "wm_clip_button", "args": [512, 0, 511], "ok": 1}
+{"fn": "wm_clip_button", "args": [512, 511, 199], "ok": 2}
+{"fn": "wm_clip_button", "args": [512, 199, 511], "ok": 1}
+{"fn": "wm_clip_button", "args": [512, 511, 200], "ok": 2}
+{"fn": "wm_clip_button", "args": [512, 200, 511], "ok": 1}
+{"fn": "wm_clip_button", "args": [512, 511, 201], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 201, 511], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 511, 511], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 511, 511], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 512, 0], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 0, 512], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 512, 200], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 200, 512], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 512, 201], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 201, 512], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 513, 201], "ok": 0}
+{"fn": "wm_clip_button", "args": [512, 201, 513], "ok": 0}

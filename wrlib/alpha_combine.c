@@ -20,51 +20,14 @@
 #include "config.h"
 
 #include "wraster.h"
-#include "wr_i18n.h"
 
+/* The two rectangles can overlap and can reside in separate allocations.
+ * Preserve the original ABI and pass both pointers to the Rust loop. */
+extern void wr_combine_alpha(unsigned char *dst, const unsigned char *src, int rgba,
+                             int width, int height, int dwi, int swi, int opacity);
 
 void RCombineAlpha(unsigned char *d, unsigned char *s, int s_has_alpha,
-                    int width, int height, int dwi, int swi, int opacity) {
-    int x, y;
-    unsigned char *dst = d;
-    unsigned char *src = s;
-
-    for (y = 0; y < height; y++) {
-        for (x = 0; x < width; x++) {
-            int sa = s_has_alpha ? src[3] : 255;
-            int t, alpha;
-
-            if (opacity != 255) {
-                t = sa * opacity + 0x80;
-                sa = ((t >> 8) + t) >> 8;
-            }
-
-            t = dst[3] * (255 - sa) + 0x80;
-            alpha = sa + (((t >> 8) + t) >> 8);
-
-            if (alpha == 0) {
-                dst[3] = 0;
-            } else if (sa == alpha) {
-                dst[0] = src[0];
-                dst[1] = src[1];
-                dst[2] = src[2];
-                dst[3] = alpha;
-            } else if (sa == 0) {
-                dst[3] = alpha;
-            } else {
-                int ratio = (sa << 8) / alpha;
-                int inv_ratio = 256 - ratio;
-
-                dst[0] = (dst[0] * inv_ratio + src[0] * ratio) >> 8;
-                dst[1] = (dst[1] * inv_ratio + src[1] * ratio) >> 8;
-                dst[2] = (dst[2] * inv_ratio + src[2] * ratio) >> 8;
-                dst[3] = alpha;
-            }
-
-            dst += 4;
-            src += s_has_alpha ? 4 : 3;
-        }
-        dst += dwi;
-        src += swi;
-    }
+                   int width, int height, int dwi, int swi, int opacity)
+{
+    wr_combine_alpha(d, s, s_has_alpha, width, height, dwi, swi, opacity);
 }

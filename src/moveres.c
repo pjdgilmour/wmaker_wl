@@ -37,6 +37,8 @@
 #include "actions.h"
 #include "workspace.h"
 #include "placement.h"
+#include "snap_rs.h"
+#include "resistance_rs.h"
 
 #include "geomview.h"
 #include "screen.h"
@@ -906,13 +908,10 @@ updateWindowPosition(WWindow * wwin, MoveData * data, Bool doResistance,
 {
 	WScreen *scr = wwin->screen_ptr;
 	int dx, dy;		/* how much mouse moved */
-	int winL, winR, winT, winB;	/* requested new window position */
-	int newX, newY;		/* actual new window position */
-	Bool hresist, vresist;
-	Bool attract;
-
-	hresist = False;
-	vresist = False;
+	int newX, newY;
+	AxisEdges horizontal = { 0 }, vertical = { 0 };
+	int resist = 0;
+	Bool attract = wPreferences.attract;
 
 	/* check the direction of the movement */
 	dx = newMouseX - data->mouseX;
@@ -923,27 +922,15 @@ updateWindowPosition(WWindow * wwin, MoveData * data, Bool doResistance,
 	data->mouseX = newMouseX;
 	data->mouseY = newMouseY;
 
-	winL = data->calcX + dx;
-	winR = data->calcX + data->winWidth + dx;
-	winT = data->calcY + dy;
-	winB = data->calcY + data->winHeight + dy;
-
-	newX = data->realX;
-	newY = data->realY;
-
 	if (doResistance) {
-		int l_edge, r_edge;
-		int edge_l, edge_r;
-		int t_edge, b_edge;
-		int edge_t, edge_b;
-		int resist;
+		int l_edge, r_edge, edge_l, edge_r;
+		int t_edge, b_edge, edge_t, edge_b;
 
-		resist = WIN_RESISTANCE(wPreferences.edge_resistance);
-		attract = wPreferences.attract;
 		/* horizontal movement: check horizontal edge resistances */
 		if (dx || dy) {
 			WMRect rect;
 			int i, head;
+			resist = WIN_RESISTANCE(wPreferences.edge_resistance);
 			/* window is the leftmost window: check against screen edge */
 
 			/* Add inter head resistance 1/2 (if needed) */
@@ -1013,40 +1000,7 @@ updateWindowPosition(WWindow * wwin, MoveData * data, Bool doResistance,
 					}
 			}
 
-			/*
-			   printf("%d %d\n",winL,winR);
-			   printf("l_ %d r_ %d _l %d _r %d\n",l_edge,r_edge,edge_l,edge_r);
-			 */
-
-			if ((winL - l_edge) < (r_edge - winL)) {
-				if (resist > 0) {
-					if ((attract && winL <= l_edge + resist && winL >= l_edge - resist)
-					    || (dx < 0 && winL <= l_edge && winL >= l_edge - resist)) {
-						newX = l_edge;
-						hresist = True;
-					}
-				}
-			} else {
-				if (resist > 0 && attract && winL >= r_edge - resist && winL <= r_edge + resist) {
-					newX = r_edge;
-					hresist = True;
-				}
-			}
-
-			if ((winR - edge_l) < (edge_r - winR)) {
-				if (resist > 0 && attract && winR <= edge_l + resist && winR >= edge_l - resist) {
-					newX = edge_l - data->winWidth;
-					hresist = True;
-				}
-			} else {
-				if (resist > 0) {
-					if ((attract && winR >= edge_r - resist && winR <= edge_r + resist)
-					    || (dx > 0 && winR >= edge_r && winR <= edge_r + resist)) {
-						newX = edge_r - data->winWidth;
-						hresist = True;
-					}
-				}
-			}
+			horizontal = (AxisEdges){ l_edge, r_edge, edge_l, edge_r };
 
 			/* VeRT */
 			/* Add inter head resistance 2/2 (if needed) */
@@ -1112,51 +1066,15 @@ updateWindowPosition(WWindow * wwin, MoveData * data, Bool doResistance,
 					}
 			}
 
-			if ((winT - t_edge) < (b_edge - winT)) {
-				if (resist > 0) {
-					if ((attract && winT <= t_edge + resist && winT >= t_edge - resist)
-					    || (dy < 0 && winT <= t_edge && winT >= t_edge - resist)) {
-						newY = t_edge;
-						vresist = True;
-					}
-				}
-			} else {
-				if (resist > 0 && attract && winT >= b_edge - resist && winT <= b_edge + resist) {
-					newY = b_edge;
-					vresist = True;
-				}
-			}
-
-			if ((winB - edge_t) < (edge_b - winB)) {
-				if (resist > 0 && attract && winB <= edge_t + resist && winB >= edge_t - resist) {
-					newY = edge_t - data->winHeight;
-					vresist = True;
-				}
-			} else {
-				if (resist > 0) {
-					if ((attract && winB >= edge_b - resist && winB <= edge_b + resist)
-					    || (dy > 0 && winB >= edge_b && winB <= edge_b + resist)) {
-						newY = edge_b - data->winHeight;
-						vresist = True;
-					}
-				}
-			}
+			vertical = (AxisEdges){ t_edge, b_edge, edge_t, edge_b };
 		}
-		/* END VeRT */
-
 	}
 
-	/* update window position */
+	/* The calculated position follows the pointer even when the frame sticks. */
 	data->calcX += dx;
 	data->calcY += dy;
-
-	if (((dx > 0 && data->calcX - data->realX > 0)
-	     || (dx < 0 && data->calcX - data->realX < 0)) && !hresist)
-		newX = data->calcX;
-
-	if (((dy > 0 && data->calcY - data->realY > 0)
-	     || (dy < 0 && data->calcY - data->realY < 0)) && !vresist)
-		newY = data->calcY;
+	newX = wm_resist_axis(data->calcX, data->winWidth, data->realX, dx, horizontal, resist, attract);
+	newY = wm_resist_axis(data->calcY, data->winHeight, data->realY, dy, vertical, resist, attract);
 
 	if (data->realX != newX || data->realY != newY) {
 
@@ -1197,95 +1115,19 @@ updateWindowPosition(WWindow * wwin, MoveData * data, Bool doResistance,
 
 static void draw_snap_frame(WWindow *wwin, int direction)
 {
-	WScreen *scr;
-	int head, x, y, fb;
-	unsigned int width, height;
-	WMRect rect;
+	WMRect rect = wGetRectForHead(wwin->screen_ptr, wGetHeadForWindow(wwin));
+	int fb = HAS_BORDER_WITH_SELECT(wwin) ? 2 * wwin->screen_ptr->frame_border_width : 0;
+	SnapRect frame = wm_snap_rect(direction, rect.pos.x, rect.pos.y,
+	                              rect.size.width, rect.size.height,
+	                              wPreferences.snap_to_top_maximizes_fullscreen);
 
-	scr = wwin->screen_ptr;
-	head = wGetHeadForWindow(wwin);
-	rect = wGetRectForHead(scr, head);
-
-	x = rect.pos.x;
-	y = rect.pos.y;
-	width = rect.size.width;
-	height = rect.size.height;
-	fb = HAS_BORDER_WITH_SELECT(wwin) ? 2 * wwin->screen_ptr->frame_border_width : 0;
-
-	switch (direction) {
-	case SNAP_LEFT:
-		width /= 2;
-		break;
-
-	case SNAP_RIGHT:
-		width /= 2;
-		x += width;
-		break;
-
-	case SNAP_TOP:
-		if (!wPreferences.snap_to_top_maximizes_fullscreen)
-			height /= 2;
-		break;
-
-	case SNAP_BOTTOM:
-		height /= 2;
-		y += height;
-		break;
-
-	case SNAP_TOPLEFT:
-		width /= 2;
-		height /= 2;
-		break;
-
-	case SNAP_TOPRIGHT:
-		width /= 2;
-		height /= 2;
-		x += width;
-		break;
-
-	case SNAP_BOTTOMLEFT:
-		width /= 2;
-		height /= 2;
-		y += height;
-		break;
-
-	case SNAP_BOTTOMRIGHT:
-		width /= 2;
-		height /= 2;
-		x += width;
-		y += height;
-		break;
-	}
-
-	drawTransparentFrame(wwin, x, y, width - fb, height - fb);
+	drawTransparentFrame(wwin, frame.x, frame.y, frame.width - fb, frame.height - fb);
 }
 
 static int get_snap_direction(WScreen *scr, int x, int y)
 {
-	int edge, corner;
-
-	edge = wPreferences.snap_edge_detect;
-	corner = wPreferences.snap_corner_detect;
-
-	if (x < corner && y < corner)
-		return SNAP_TOPLEFT;
-	if (x < corner && y >= scr->scr_height - corner)
-		return SNAP_BOTTOMLEFT;
-	if (x < edge)
-		return SNAP_LEFT;
-
-	if (x >= scr->scr_width - corner && y < corner)
-		return SNAP_TOPRIGHT;
-	if (x >= scr->scr_width - corner && y >= scr->scr_height - corner)
-		return SNAP_BOTTOMRIGHT;
-	if (x >= scr->scr_width - edge)
-		return SNAP_RIGHT;
-
-	if (y < edge)
-		return SNAP_TOP;
-	if (y >= scr->scr_height - edge)
-		return SNAP_BOTTOM;
-	return SNAP_NONE;
+	return wm_snap_direction(x, y, scr->scr_width, scr->scr_height,
+	                         wPreferences.snap_edge_detect, wPreferences.snap_corner_detect);
 }
 
 static void do_snap(WWindow *wwin, MoveData *data, Bool opaqueMove)

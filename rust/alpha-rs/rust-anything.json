@@ -1,0 +1,132 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../../migration/reference/alpha",
+  "unit": "alpha.c",
+  "language": "c",
+  "kind": "c-abi",
+  "crate_name": "alpha-rs",
+  "exports": [
+    {
+      "name": "wr_alpha",
+      "file": "alpha.c",
+      "line": 70,
+      "params": [
+        {
+          "name": "dst",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "src",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "opacity",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned char"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "unsigned int",
+      "prototype": "unsigned int wr_alpha(unsigned int dst, unsigned int src, unsigned char opacity)"
+    },
+    {
+      "name": "wr_alpha_image",
+      "file": "alpha.c",
+      "line": 80,
+      "params": [
+        {
+          "name": "pixels",
+          "ts_type": "buffer",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned char*"
+        },
+        {
+          "name": "len",
+          "ts_type": "len:0",
+          "optional": false,
+          "rest": false,
+          "native_type": "size_t"
+        },
+        {
+          "name": "dst",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "src",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "width",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "height",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "dwi",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "swi",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "rgba",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "opacity",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned char"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "unsigned int",
+      "prototype": "unsigned int wr_alpha_image(unsigned char *pixels, size_t len, unsigned int dst, unsigned int src, unsigned int width, unsigned int height, unsigned int dwi, unsigned int swi, unsigned int rgba, unsigned char opacity)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "replace"
+}

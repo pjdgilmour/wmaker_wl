@@ -1,0 +1,15 @@
+{
+  "unit": "snap.c",
+  "files": 1,
+  "fingerprint": "b981a6300cfa065c",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 975,
+  "cases_hash": "23e15821437a871c",
+  "generated": 975,
+  "dropped": 0,
+  "inapplicable": 0
+}

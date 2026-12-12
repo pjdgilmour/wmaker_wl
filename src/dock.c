@@ -59,6 +59,7 @@
 #include "placement.h"
 #include "misc.h"
 #include "event.h"
+#include "../rust/clip-rs/include/clip_rs.h"
 
 /**** Local variables ****/
 #define CLIP_REWIND       1
@@ -301,115 +302,65 @@ static WMArray *getSelected(WDock *dock)
 	return ret;
 }
 
+static void clipPoints(XPoint points[4], ClipTriangle triangle)
+{
+	points[0].x = triangle.x0;
+	points[0].y = triangle.y0;
+	points[1].x = triangle.x1;
+	points[1].y = triangle.y1;
+	points[2].x = triangle.x2;
+	points[2].y = triangle.y2;
+	points[3] = points[0];
+}
+
 static void paintClipButtons(WAppIcon *clipIcon, Bool lpushed, Bool rpushed)
 {
 	Window win = clipIcon->icon->core->window;
 	WScreen *scr = clipIcon->icon->core->screen_ptr;
 	XPoint p[4];
-	int pt = CLIP_BUTTON_SIZE * ICON_SIZE / 64;
-	int tp = ICON_SIZE - pt;
-	int as = pt - 15;	/* 15 = 5+5+5 */
-	GC gc = scr->draw_gc;	/* maybe use WMColorGC() instead here? */
-	WMColor *color;
-
-	color = scr->clip_title_color[CLIP_NORMAL];
+	GC gc = scr->draw_gc;
+	WMColor *color = scr->clip_title_color[CLIP_NORMAL];
 
 	XSetForeground(dpy, gc, WMColorPixel(color));
-
-	if (rpushed) {
-		p[0].x = tp + 1;
-		p[0].y = 1;
-		p[1].x = ICON_SIZE - 2;
-		p[1].y = 1;
-		p[2].x = ICON_SIZE - 2;
-		p[2].y = pt - 1;
-	} else if (lpushed) {
-		p[0].x = 1;
-		p[0].y = tp;
-		p[1].x = pt;
-		p[1].y = ICON_SIZE - 2;
-		p[2].x = 1;
-		p[2].y = ICON_SIZE - 2;
-	}
 	if (lpushed || rpushed) {
-		XSetForeground(dpy, scr->draw_gc, scr->white_pixel);
-		XFillPolygon(dpy, win, scr->draw_gc, p, 3, Convex, CoordModeOrigin);
-		XSetForeground(dpy, scr->draw_gc, scr->black_pixel);
+		int direction = rpushed ? CLIP_FORWARD : CLIP_REWIND;
+
+		clipPoints(p, wm_clip_triangle(ICON_SIZE, direction, 1));
+		XSetForeground(dpy, gc, scr->white_pixel);
+		XFillPolygon(dpy, win, gc, p, 3, Convex, CoordModeOrigin);
+		XSetForeground(dpy, gc, scr->black_pixel);
 	}
 
-	/* top right arrow */
-	p[0].x = p[3].x = ICON_SIZE - 5 - as;
-	p[0].y = p[3].y = 5;
-	p[1].x = ICON_SIZE - 6;
-	p[1].y = 5;
-	p[2].x = ICON_SIZE - 6;
-	p[2].y = 4 + as;
-	if (rpushed) {
-		XFillPolygon(dpy, win, scr->draw_gc, p, 3, Convex, CoordModeOrigin);
-		XDrawLines(dpy, win, scr->draw_gc, p, 4, CoordModeOrigin);
-	} else {
-		XFillPolygon(dpy, win, gc, p, 3, Convex, CoordModeOrigin);
-		XDrawLines(dpy, win, gc, p, 4, CoordModeOrigin);
-	}
+	clipPoints(p, wm_clip_triangle(ICON_SIZE, CLIP_FORWARD, 0));
+	XFillPolygon(dpy, win, gc, p, 3, Convex, CoordModeOrigin);
+	XDrawLines(dpy, win, gc, p, 4, CoordModeOrigin);
 
-	/* bottom left arrow */
-	p[0].x = p[3].x = 5;
-	p[0].y = p[3].y = ICON_SIZE - 5 - as;
-	p[1].x = 5;
-	p[1].y = ICON_SIZE - 6;
-	p[2].x = 4 + as;
-	p[2].y = ICON_SIZE - 6;
-	if (lpushed) {
-		XFillPolygon(dpy, win, scr->draw_gc, p, 3, Convex, CoordModeOrigin);
-		XDrawLines(dpy, win, scr->draw_gc, p, 4, CoordModeOrigin);
-	} else {
-		XFillPolygon(dpy, win, gc, p, 3, Convex, CoordModeOrigin);
-		XDrawLines(dpy, win, gc, p, 4, CoordModeOrigin);
-	}
+	clipPoints(p, wm_clip_triangle(ICON_SIZE, CLIP_REWIND, 0));
+	XFillPolygon(dpy, win, gc, p, 3, Convex, CoordModeOrigin);
+	XDrawLines(dpy, win, gc, p, 4, CoordModeOrigin);
 }
 
 RImage *wClipMakeTile(RImage *normalTile)
 {
 	RImage *tile = RCloneImage(normalTile);
-	RColor black;
-	RColor dark;
-	RColor light;
-	int pt, tp;
-	int as;
+	int i;
 
-	pt = CLIP_BUTTON_SIZE * wPreferences.icon_size / 64;
-	tp = wPreferences.icon_size - 1 - pt;
-	as = pt - 15;
+	if (!tile)
+		return NULL;
 
-	black.alpha = 255;
-	black.red = black.green = black.blue = 0;
+	for (i = 0; i < 12; i++) {
+		ClipLine line = wm_clip_bevel(ICON_SIZE, i);
+		RColor color;
 
-	dark.alpha = 0;
-	dark.red = dark.green = dark.blue = 60;
-
-	light.alpha = 0;
-	light.red = light.green = light.blue = 80;
-
-	/* top right */
-	ROperateLine(tile, RSubtractOperation, tp, 0, wPreferences.icon_size - 2, pt - 1, &dark);
-	RDrawLine(tile, tp - 1, 0, wPreferences.icon_size - 1, pt + 1, &black);
-	ROperateLine(tile, RAddOperation, tp, 2, wPreferences.icon_size - 3, pt, &light);
-
-	/* arrow bevel */
-	ROperateLine(tile, RSubtractOperation, ICON_SIZE - 7 - as, 4, ICON_SIZE - 5, 4, &dark);
-	ROperateLine(tile, RSubtractOperation, ICON_SIZE - 6 - as, 5, ICON_SIZE - 5, 6 + as, &dark);
-	ROperateLine(tile, RAddOperation, ICON_SIZE - 5, 4, ICON_SIZE - 5, 6 + as, &light);
-
-	/* bottom left */
-	ROperateLine(tile, RAddOperation, 2, tp + 2, pt - 2, wPreferences.icon_size - 3, &dark);
-	RDrawLine(tile, 0, tp - 1, pt + 1, wPreferences.icon_size - 1, &black);
-	ROperateLine(tile, RSubtractOperation, 0, tp - 2, pt + 1, wPreferences.icon_size - 2, &light);
-
-	/* arrow bevel */
-	ROperateLine(tile, RSubtractOperation, 4, ICON_SIZE - 7 - as, 4, ICON_SIZE - 5, &dark);
-	ROperateLine(tile, RSubtractOperation, 5, ICON_SIZE - 6 - as, 6 + as, ICON_SIZE - 5, &dark);
-	ROperateLine(tile, RAddOperation, 4, ICON_SIZE - 5, 6 + as, ICON_SIZE - 5, &light);
-
+		color.red = color.green = color.blue = abs(line.effect);
+		color.alpha = line.effect == 0 ? 255 : 0;
+		if (line.effect == 0) {
+			RDrawLine(tile, line.x0, line.y0, line.x1, line.y1, &color);
+		} else {
+			ROperateLine(tile, line.effect < 0 ? RSubtractOperation : RAddOperation,
+				     line.x0, line.y0, line.x1, line.y1, &color);
+		}
+	}
 	return tile;
 }
 
@@ -1433,7 +1384,7 @@ void wClipIconPaint(WAppIcon *aicon)
 
 	ty = ICON_SIZE - WMFontHeight(scr->clip_title_font) - 3;
 
-	tx = CLIP_BUTTON_SIZE * ICON_SIZE / 64;
+	tx = wm_clip_size(ICON_SIZE);
 
 	if(wPreferences.show_clip_title)
 		WMDrawString(scr->wmscreen, win, color, scr->clip_title_font, tx, ty, ws_name, length);
@@ -3947,17 +3898,7 @@ static void handleDockMove(WDock *dock, WAppIcon *aicon, XEvent *event)
 
 static int getClipButton(int px, int py)
 {
-	int pt = (CLIP_BUTTON_SIZE + 2) * ICON_SIZE / 64;
-
-	if (px < 0 || py < 0 || px >= ICON_SIZE || py >= ICON_SIZE)
-		return CLIP_IDLE;
-
-	if (py <= pt - ((int)ICON_SIZE - 1 - px))
-		return CLIP_FORWARD;
-	else if (px <= pt - ((int)ICON_SIZE - 1 - py))
-		return CLIP_REWIND;
-
-	return CLIP_IDLE;
+	return wm_clip_button(ICON_SIZE, px, py);
 }
 
 static void handleClipChangeWorkspace(WScreen *scr, XEvent *event)

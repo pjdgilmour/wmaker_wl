@@ -30,6 +30,7 @@
 
 #include "wraster.h"
 #include "scale.h"
+#include "scale_rs.h"
 #include "wr_i18n.h"
 
 
@@ -45,81 +46,32 @@
  */
 RImage *RScaleImage(RImage * image, unsigned new_width, unsigned new_height)
 {
-	int ox;
-	int px, py;
-	register int x, y, t;
-	int dx, dy;
-	unsigned char *s;
-	unsigned char *d;
 	RImage *img;
+	size_t src_len, dst_len;
+	unsigned int channels;
 
-	if (image == NULL)
+	if (!image || !image->data || image->width <= 0 || image->height <= 0 ||
+	    image->width > 20000 || image->height > 20000 || !new_width || !new_height)
 		return NULL;
 
-	if (new_width == image->width && new_height == image->height)
+	if (new_width == (unsigned int)image->width && new_height == (unsigned int)image->height)
 		return RCloneImage(image);
 
-	img = RCreateImage(new_width, new_height, image->format == RRGBAFormat);
-
+	channels = image->format == RRGBAFormat ? 4 : 3;
+	img = RCreateImage(new_width, new_height, channels == 4);
 	if (!img)
 		return NULL;
 
-	/* fixed point math idea taken from Imlib by
-	 * Carsten Haitzler (Rasterman) */
-	dx = (image->width << 16) / new_width;
-	dy = (image->height << 16) / new_height;
-
-	py = 0;
-
-	d = img->data;
-
-	if (image->format == RRGBAFormat) {
-		for (y = 0; y < new_height; y++) {
-			t = image->width * (py >> 16);
-
-			s = image->data + (t << 2);	/* image->data+t*4 */
-
-			ox = 0;
-			px = 0;
-			for (x = 0; x < new_width; x++) {
-				px += dx;
-
-				*(d++) = *(s);
-				*(d++) = *(s + 1);
-				*(d++) = *(s + 2);
-				*(d++) = *(s + 3);
-
-				t = (px - ox) >> 16;
-				ox += t << 16;
-
-				s += t << 2;	/* t*4 */
-			}
-			py += dy;
-		}
-	} else {
-		for (y = 0; y < new_height; y++) {
-			t = image->width * (py >> 16);
-
-			s = image->data + (t << 1) + t;	/* image->data+t*3 */
-
-			ox = 0;
-			px = 0;
-			for (x = 0; x < new_width; x++) {
-				px += dx;
-
-				*(d++) = *(s);
-				*(d++) = *(s + 1);
-				*(d++) = *(s + 2);
-
-				t = (px - ox) >> 16;
-				ox += t << 16;
-
-				s += (t << 1) + t;	/* t*3 */
-			}
-			py += dy;
-		}
+	/* The two disjoint RImage allocations have axes bounded by 20000.
+	 * Exclude the extra MMX padding and initialize the output bytes
+	 * before passing the buffer to Rust as a mutable slice. */
+	src_len = (size_t)image->width * image->height * channels;
+	dst_len = (size_t)new_width * new_height * channels;
+	memset(img->data, 0, dst_len);
+	if (!wr_scale(image->data, src_len, img->data, dst_len, image->width, new_width, channels)) {
+		RReleaseImage(img);
+		return NULL;
 	}
-
 	return img;
 }
 

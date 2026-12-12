@@ -1,0 +1,15 @@
+{
+  "unit": "yard.c",
+  "files": 1,
+  "fingerprint": "1e5cf5649bb3a556",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 587,
+  "cases_hash": "6a75b4be7e580815",
+  "generated": 587,
+  "dropped": 0,
+  "inapplicable": 0
+}

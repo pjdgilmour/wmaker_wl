@@ -1,4 +1,4 @@
-//! Window management for the nested output.
+//! Window management across outputs.
 use std::cell::Cell;
 
 use geometry_rs::port::calcIntersectionArea;
@@ -68,6 +68,65 @@ fn place(output: Rect, size: Size<i32, Logical>, occupied: &[Rect]) -> Point<i32
 #[derive(Default)]
 struct Mapped(Cell<bool>);
 
+// Like cascadeWindow and randomPlaceWindow in src/placement.c,
+// clip the requested origin to the working area of the selected output.
+fn initial_position(
+    area: Rect,
+    size: Size<i32, Logical>,
+    origin: Point<i32, Logical>,
+    mode: &str,
+    occupied: &[Rect],
+    index: &mut i32,
+) -> Point<i32, Logical> {
+    let end =
+        area.loc + Point::from(((area.size.w - size.w).max(0), (area.size.h - size.h).max(0)));
+    let start = Point::from((
+        origin.x.clamp(area.loc.x, end.x),
+        origin.y.clamp(area.loc.y, end.y),
+    ));
+    let room = end - start;
+    match mode {
+        "cascade" => {
+            let step = 25;
+            if *index > room.x.min(room.y) / step {
+                *index = 0;
+            }
+            let delta = *index * step;
+            *index += 1;
+            start + Point::from((delta, delta))
+        }
+        "random" => {
+            start
+                + Point::from((
+                    rand::random_range(0..room.x.max(1)),
+                    rand::random_range(0..room.y.max(1)),
+                ))
+        }
+        "center" => place(area, size, &[]),
+        _ => place(area, size, occupied),
+    }
+}
+
+pub fn app_id(window: &Window) -> String {
+    use smithay::wayland::{compositor::with_states, shell::xdg::XdgToplevelSurfaceData};
+    window
+        .toplevel()
+        .and_then(|top| {
+            with_states(top.wl_surface(), |s| {
+                s.data_map
+                    .get::<XdgToplevelSurfaceData>()?
+                    .lock()
+                    .ok()?
+                    .app_id
+                    .clone()
+            })
+        })
+        .unwrap_or_default()
+}
+
+#[derive(Default)]
+struct LastFocus(Cell<Option<std::time::Instant>>);
+
 pub fn mapped(window: &Window) -> bool {
     window
         .user_data()
@@ -83,6 +142,39 @@ pub fn window_for(space: &Space<Window>, surface: &WlSurface) -> Option<Window> 
 }
 
 impl WindowMaker {
+    pub fn send_to_workspace(&mut self, window: &Window, target: usize, serial: Serial) {
+        if target == self.workspace || target >= self.inactive.len() {
+            return;
+        }
+        let Some(loc) = self.space.element_location(window) else {
+            return;
+        };
+        self.space.unmap_elem(window);
+        if self.release_icon(window, &self.space) {
+            self.place_icon(window, &self.inactive[target], self.output_rect());
+        }
+        window.set_activated(false);
+        window.toplevel().unwrap().send_pending_configure();
+        self.inactive[target].map_element(window.clone(), loc, false);
+        self.focus_top(serial);
+    }
+
+    pub fn remove_toplevel(&mut self, surface: &WlSurface) {
+        if let Some(window) = window_for(&self.space, surface) {
+            self.space.unmap_elem(&window);
+            self.release_icon(&window, &self.space);
+            self.focus_top(SERIAL_COUNTER.next_serial());
+            return;
+        }
+        for i in 0..self.inactive.len() {
+            if let Some(window) = window_for(&self.inactive[i], surface) {
+                self.inactive[i].unmap_elem(&window);
+                self.release_icon(&window, &self.inactive[i]);
+                break;
+            }
+        }
+    }
+
     pub fn update_mapping(&mut self, window: &Window, visible: bool, buffered: bool) {
         window.user_data().insert_if_missing(Mapped::default);
         let previously = window
@@ -91,21 +183,50 @@ impl WindowMaker {
             .unwrap()
             .0
             .replace(buffered);
-        if buffered == previously || !visible {
+        if buffered == previously {
+            return;
+        }
+        if !visible {
+            if !buffered {
+                if let Some(space) = self
+                    .inactive
+                    .iter()
+                    .find(|s| s.element_location(window).is_some())
+                {
+                    self.release_icon(window, space);
+                }
+            }
             return;
         }
         let serial = SERIAL_COUNTER.next_serial();
         if !buffered {
-            crate::frame::restore(window);
+            self.release_icon(window, &self.space);
             self.focus_top(serial);
             return;
         }
-        let output = self
-            .space
-            .outputs()
-            .next()
-            .and_then(|o| self.space.output_geometry(o));
-        if let Some(output) = output {
+        let saved = if self.classic {
+            None
+        } else {
+            self.saved_window(window)
+        };
+        if self.space.outputs().next().is_some() {
+            let expanded = crate::handlers::xdg_shell::expanded(window.toplevel().unwrap());
+            let output = if expanded {
+                self.output_at(self.space.element_location(window).unwrap_or_default())
+            } else if let Some(state) = &saved {
+                self.output_for(state.rect)
+            } else {
+                self.pointer_output()
+            };
+            let fullscreen=window.toplevel().unwrap().current_state().states.contains(
+                smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State::Fullscreen
+            );
+            let head = output.loc;
+            let output = if fullscreen {
+                output
+            } else {
+                self.work_area(output)
+            };
             let occupied: Vec<_> = self
                 .space
                 .elements()
@@ -113,37 +234,124 @@ impl WindowMaker {
                 .filter_map(|w| {
                     self.space.element_geometry(w).map(|r| {
                         if crate::frame::decorated(w.toplevel().unwrap()) {
-                            crate::frame::outer_rect(r)
+                            let mut outer = crate::frame::outer_rect(r);
+                            if crate::frame::shaded(w) {
+                                outer.size.h = r.loc.y - outer.loc.y;
+                            }
+                            outer
                         } else {
                             r
                         }
                     })
                 })
                 .collect();
-            let obstacles = if self.preferences.center_windows {
-                &[][..]
-            } else {
-                &occupied
-            };
             let size = window.geometry().size;
-            let location = if crate::frame::decorated(window.toplevel().unwrap()) {
-                let outer_size = crate::frame::outer_rect(Rect::from_size(size)).size;
-                crate::frame::client_rect(Rect::new(
-                    place(output, outer_size, obstacles),
-                    outer_size,
-                ))
-                .loc
+            let decorated = crate::frame::decorated(window.toplevel().unwrap());
+            let outer_size = if decorated {
+                crate::frame::outer_rect(Rect::from_size(size)).size
             } else {
-                place(output, size, obstacles)
+                size
+            };
+            let mode = if expanded || self.classic || saved.is_some() {
+                "auto"
+            } else {
+                &self.preferences.placement
+            };
+            let initial = initial_position(
+                output,
+                outer_size,
+                head + Point::from(self.preferences.place_origin),
+                mode,
+                &occupied,
+                &mut self.cascade_index,
+            );
+            let location = if decorated {
+                crate::frame::client_rect(Rect::new(initial, outer_size)).loc
+            } else {
+                initial
+            };
+            let top = window.toplevel().unwrap();
+            let framed = crate::frame::decorated(top);
+            let restore = saved
+                .as_ref()
+                .filter(|_| !expanded)
+                .map(|s| crate::restore::fit(s.rect, output, framed));
+            if !expanded && restore.is_none() && !self.classic {
+                let limit = if framed {
+                    crate::frame::client_rect(output)
+                } else {
+                    output
+                };
+                let fitted = Size::from((
+                    size.w.min(limit.size.w).max(1),
+                    size.h.min(limit.size.h).max(1),
+                ));
+                if fitted != size {
+                    top.with_pending_state(|s| s.size = Some(fitted));
+                    top.send_pending_configure();
+                }
+            }
+            let location = if expanded {
+                self.space.element_location(window).unwrap_or(location)
+            } else {
+                restore.map_or(location, |r| r.loc)
             };
             self.space.map_element(window.clone(), location, true);
+            if let (Some(state), Some(bounds)) = (&saved, restore) {
+                if state.maximized{
+                    self.expand(top,smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State::Maximized,true);
+                    crate::handlers::xdg_shell::set_normal_geometry(window,bounds);
+                }else if !top.current_state().states.contains(smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::State::Maximized){
+                    if bounds.size!=size {
+                        top.with_pending_state(|s|s.size=Some(bounds.size));
+                        top.send_pending_configure();
+                    }
+                    if framed && state.shaded {crate::frame::set_shaded(window,true)}
+                }
+            }
+        }
+        if !self.classic {
+            let id = app_id(window);
+            let target = saved.as_ref().map(|s| s.workspace).or_else(|| {
+                self.preferences
+                    .icons
+                    .workspace(&id, &self.preferences.workspace_names)
+            });
+            let mini = saved.as_ref().map_or_else(
+                || self.preferences.icons.flag(&id, "StartMiniaturized"),
+                |s| s.mini,
+            );
+            if mini {
+                self.miniaturize(window, serial);
+            }
+            if let Some(i) = target.filter(|&i| i != self.workspace) {
+                self.send_to_workspace(window, i, serial);
+                return;
+            }
+            if mini {
+                return;
+            }
+            if !self.preferences.auto_focus
+                && self
+                    .space
+                    .elements()
+                    .any(|w| w != window && crate::frame::shown(w))
+            {
+                window.set_activated(false);
+                window.toplevel().unwrap().send_pending_configure();
+                return;
+            }
         }
         self.focus(Some(window.clone()), serial);
     }
 
     pub fn focus(&mut self, window: Option<Window>, serial: Serial) {
         if let Some(w) = &window {
-            crate::frame::restore(w);
+            w.user_data()
+                .get_or_insert(LastFocus::default)
+                .0
+                .set(Some(std::time::Instant::now()));
+            self.release_icon(w, &self.space);
             self.space.raise_element(w, true);
         } else {
             for w in self.space.elements() {
@@ -169,24 +377,98 @@ impl WindowMaker {
         self.focus(window, serial);
     }
 
+    // Like switchpanel.c, determine the active head from the pointer. A
+    // workspace has its own stacking order, so compare focus times across
+    // spaces to avoid alternating forever between two nonempty desktops.
+    pub fn cycle_window(
+        &mut self,
+        forward: bool,
+        current: Option<Window>,
+        serial: Serial,
+        time: u32,
+    ) {
+        let prefs = &self.preferences;
+        let head = prefs.cycle_active_head_only.then(|| self.pointer_output());
+        let mut candidates = Vec::new();
+        for (index, inactive) in self.inactive.iter().enumerate() {
+            let space = if index == self.workspace {
+                &self.space
+            } else if prefs.cycle_all_workspaces {
+                inactive
+            } else {
+                continue;
+            };
+            for window in space.elements() {
+                if Some(window) == current.as_ref()
+                    || !mapped(window)
+                    || (prefs.cycle_ignore_minimized && !crate::frame::shown(window))
+                {
+                    continue;
+                }
+                if let Some(head) = head {
+                    if space.element_geometry(window).map(|r| self.output_for(r)) != Some(head) {
+                        continue;
+                    }
+                }
+                candidates.push((index, window.clone()));
+            }
+        }
+        if prefs.cycle_all_workspaces {
+            candidates
+                .sort_by_key(|(_, w)| w.user_data().get::<LastFocus>().and_then(|t| t.0.get()));
+        }
+        let selected = if forward {
+            candidates.into_iter().next()
+        } else {
+            candidates.pop()
+        };
+        if let Some((workspace, window)) = selected {
+            if workspace == self.workspace {
+                self.focus(Some(window), serial);
+            } else {
+                self.activate_workspace(workspace, Some(window), serial, time);
+            }
+        }
+    }
+
     pub fn switch_workspace(&mut self, target: usize, serial: Serial, time: u32) {
+        self.activate_workspace(target, None, serial, time);
+    }
+
+    fn activate_workspace(
+        &mut self,
+        target: usize,
+        focus: Option<Window>,
+        serial: Serial,
+        time: u32,
+    ) {
+        self.shell.menu = None;
         if target == self.workspace {
             return;
         }
-        let output = self.space.outputs().next().cloned();
+        let outputs: Vec<_> = self
+            .space
+            .outputs()
+            .map(|o| (o.clone(), self.space.output_geometry(o).unwrap().loc))
+            .collect();
         self.focus(None, serial);
-        if let Some(output) = &output {
+        for (output, _) in &outputs {
             self.space.unmap_output(output);
         }
         self.space.refresh();
         std::mem::swap(&mut self.space, &mut self.inactive[self.workspace]);
         std::mem::swap(&mut self.space, &mut self.inactive[target]);
+        self.last_workspace = self.workspace;
         self.workspace = target;
-        if let Some(output) = &output {
-            self.space.map_output(output, (0, 0));
+        for (output, loc) in outputs {
+            self.space.map_output(&output, loc);
         }
         self.space.refresh();
-        self.focus_top(serial);
+        if focus.is_some() {
+            self.focus(focus, serial);
+        } else {
+            self.focus_top(serial);
+        }
         if let Some(pointer) = self.seat.get_pointer() {
             let location = pointer.current_location();
             pointer.motion(
@@ -215,6 +497,26 @@ mod tests {
         let occupied = Rect::new(first, size);
         let second = Rect::new(place(screen, size, &[occupied]), size);
         assert!(!second.overlaps(occupied));
+    }
+    #[test]
+    fn placement_respects_origin_and_wraps_inside_the_head() {
+        let area = Rect::new((960, 0).into(), (300, 220).into());
+        let origin = (1024, 10).into();
+        let mut index = 0;
+        for expected in [(1024, 10), (1049, 35), (1024, 10)] {
+            assert_eq!(
+                initial_position(area, (200, 160).into(), origin, "cascade", &[], &mut index),
+                expected.into()
+            );
+        }
+        for _ in 0..32 {
+            let pos = initial_position(area, (200, 160).into(), origin, "random", &[], &mut index);
+            assert!((1024..1060).contains(&pos.x) && (10..60).contains(&pos.y));
+        }
+        assert_eq!(
+            initial_position(area, (400, 260).into(), origin, "cascade", &[], &mut index),
+            area.loc
+        );
     }
     #[test]
     fn oversized_window_starts_on_output() {

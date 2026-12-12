@@ -21,19 +21,11 @@
 
 #include "config.h"
 
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-
 #include <X11/Xlib.h>
 
 #include "wraster.h"
 #include "rotate.h"
-#include "wr_i18n.h"
-
-
-static RImage *r_flip_vertically(RImage *source);
-static RImage *r_flip_horizontally(RImage *source);
+#include "wraster_transform.h"
 
 /* Flip an image in the direction(s) specified */
 RImage *RFlipImage(RImage *source, int mode)
@@ -44,10 +36,10 @@ RImage *RFlipImage(RImage *source, int mode)
 
 	switch (mode & (RVerticalFlip | RHorizontalFlip)) {
 	case RHorizontalFlip:
-		return r_flip_horizontally(source);
+		return wraster_transform_image(source, 1);
 
 	case RVerticalFlip:
-		return r_flip_vertically(source);
+		return wraster_transform_image(source, 2);
 
 	case RHorizontalFlip | RVerticalFlip:
 		return wraster_rotate_image_180(source);
@@ -55,108 +47,4 @@ RImage *RFlipImage(RImage *source, int mode)
 	default:
 		return RRetainImage(source);
 	}
-}
-
-RImage *r_flip_vertically(RImage *source)
-{
-	RImage *target;
-	int nwidth, nheight;
-	int x, y;
-
-	nwidth = source->width;
-	nheight = source->height;
-
-	target = RCreateImage(nwidth, nheight, (source->format != RRGBFormat));
-	if (!target)
-		return NULL;
-
-	if (source->format == RRGBFormat) {
-		unsigned char *optr, *nptr;
-
-		optr = source->data;
-		nptr = target->data + 3 * (nwidth * nheight - nwidth);
-
-		for (y = 0; y < nheight; y++) {
-			for (x = 0; x < nwidth; x++) {
-				nptr[0] = optr[0];
-				nptr[1] = optr[1];
-				nptr[2] = optr[2];
-
-				optr += 3;
-				nptr += 3;
-			}
-			nptr -= (nwidth * 3) * 2;
-		}
-	} else {
-		unsigned char *optr, *nptr;
-
-		optr = source->data;
-		nptr = target->data + 4 * (nwidth * nheight - nwidth);
-
-		for (y = 0; y < nheight; y++) {
-			for (x = 0; x < nwidth; x++) {
-				nptr[0] = optr[0];
-				nptr[1] = optr[1];
-				nptr[2] = optr[2];
-				nptr[3] = optr[3];
-
-				optr += 4;
-				nptr += 4;
-			}
-			nptr -= (nwidth * 4) * 2;
-		}
-	}
-	return target;
-}
-
-RImage *r_flip_horizontally(RImage *source)
-{
-	RImage *target;
-	int nwidth, nheight;
-	int x, y;
-
-	nwidth = source->width;
-	nheight = source->height;
-
-	target = RCreateImage(nwidth, nheight, (source->format != RRGBFormat));
-	if (!target)
-		return NULL;
-
-	if (source->format == RRGBFormat) {
-		unsigned char *optr, *nptr;
-
-		optr = source->data;
-		nptr = target->data + 3 * (nwidth - 1);
-
-		for (y = nheight; y; y--) {
-			for (x = 0; x < nwidth; x++) {
-				nptr[0] = optr[0];
-				nptr[1] = optr[1];
-				nptr[2] = optr[2];
-
-				optr += 3;
-				nptr -= 3;
-			}
-			nptr += (nwidth * 3) * 2;
-		}
-	} else {
-		unsigned char *optr, *nptr;
-
-		optr = source->data;
-		nptr = target->data + 4 * (nwidth - 1);
-
-		for (y = nheight; y; y--) {
-			for (x = 0; x < nwidth; x++) {
-				nptr[0] = optr[0];
-				nptr[1] = optr[1];
-				nptr[2] = optr[2];
-				nptr[3] = optr[3];
-
-				optr += 4;
-				nptr -= 4;
-			}
-			nptr += (nwidth * 4) * 2;
-		}
-	}
-	return target;
 }

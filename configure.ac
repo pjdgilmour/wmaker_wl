@@ -100,9 +100,14 @@ AC_PATH_PROG([RUSTC], [rustc])
 AS_IF([test -z "$RUSTC"], [AC_MSG_ERROR([rustc is required to build libwraster])])
 AC_PATH_PROG([CARGO], [cargo])
 AS_IF([test -z "$CARGO"], [AC_MSG_ERROR([cargo is required to build the Rust geometry library])])
-AC_ARG_ENABLE([wayland], [AS_HELP_STRING([--enable-wayland], [build and install the Rust Wayland compositor and its session])],
+AC_ARG_ENABLE([wayland], [AS_HELP_STRING([--enable-wayland@<:@=drm@:>@], [build the Rust compositor and session, optionally with direct Linux KMS])],
               [], [enable_wayland=no])
-AM_CONDITIONAL([BUILD_WAYLAND], [test "x$enable_wayland" = xyes])
+AS_CASE([$enable_wayland],
+        [yes|no], [WAYLAND_CARGO_FLAGS=],
+        [drm], [WAYLAND_CARGO_FLAGS="--features drm"],
+        [AC_MSG_ERROR([expected --enable-wayland, --enable-wayland=drm or --disable-wayland])])
+AC_SUBST([WAYLAND_CARGO_FLAGS])
+AM_CONDITIONAL([BUILD_WAYLAND], [test "x$enable_wayland" != xno])
 AC_ARG_VAR([RUST_TARGET], [Rust target triple for cross-compilation])
 AS_IF([test "$cross_compiling" = yes && test -z "$RUST_TARGET"],
       [AC_MSG_ERROR([set RUST_TARGET to the Rust target triple when cross-compiling])])
@@ -497,6 +502,9 @@ dnl pkg-config
 dnl ==========
 PKG_PROG_PKG_CONFIG
 AS_IF([test -z "$PKG_CONFIG"],[AC_MSG_ERROR([pkg-config is required.])])
+AS_IF([test "x$enable_wayland" != xno], [PKG_CHECK_MODULES([WAYLAND_PIXMAN], [pixman-1])])
+AS_IF([test "x$enable_wayland" = xdrm],
+      [PKG_CHECK_MODULES([WAYLAND_DRM], [libseat libinput >= 1.19 libudev])])
 
 
 

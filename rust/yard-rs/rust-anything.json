@@ -1,0 +1,118 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../../migration/reference/yard",
+  "unit": "yard.c",
+  "language": "c",
+  "kind": "c-abi",
+  "crate_name": "yard-rs",
+  "exports": [
+    {
+      "name": "wm_icon_grid",
+      "file": "yard.c",
+      "line": 41,
+      "params": [
+        {
+          "name": "sx1",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "sy1",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "sx2",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "sy2",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "isize",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "yard",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "struct:IconGrid:int primary,int secondary,int xo,int yo,int xs,int ys",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "IconGrid",
+      "prototype": "IconGrid wm_icon_grid(int sx1, int sy1, int sx2, int sy2, int isize, int yard)"
+    },
+    {
+      "name": "wm_icon_point",
+      "file": "yard.c",
+      "line": 75,
+      "params": [
+        {
+          "name": "grid",
+          "ts_type": "struct:IconGrid:int primary,int secondary,int xo,int yo,int xs,int ys",
+          "optional": false,
+          "rest": false,
+          "native_type": "IconGrid"
+        },
+        {
+          "name": "isize",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "yard",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "pi",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        },
+        {
+          "name": "si",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "struct:IconPoint:int x,int y",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "IconPoint",
+      "prototype": "IconPoint wm_icon_point(IconGrid grid, int isize, int yard, int pi, int si)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "replace"
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run two GTK Wayland surfaces against wmaker-wayland on a private headless Weston."""
+"""Run two GTK Wayland surfaces against wmaker-wayland directly or under a private Weston."""
 import os
 from pathlib import Path
 import signal
@@ -9,7 +9,7 @@ import tempfile
 import time
 
 
-def gtk_client():
+def gtk_client(dock_width):
     import gi
     gi.require_version("Gtk", "3.0")
     gi.require_version("Gdk", "3.0")
@@ -25,7 +25,9 @@ def gtk_client():
         frames[window] += 1
         window.queue_draw()
         if window == windows[0]:
-            maximized = bool(window.get_window().get_state() & Gdk.WindowState.MAXIMIZED)
+            state = window.get_window().get_state()
+            maximized = bool(state & Gdk.WindowState.MAXIMIZED)
+            fullscreen = bool(state & Gdk.WindowState.FULLSCREEN)
             if not sizes and min(frames.values()) >= 3:
                 sizes.append(window.get_size())
                 window.maximize()
@@ -33,6 +35,12 @@ def gtk_client():
                 sizes.append(window.get_size())
                 window.unmaximize()
             elif len(sizes) == 2 and not maximized and window.get_size() == sizes[0]:
+                sizes.append(window.get_size())
+                window.fullscreen()
+            elif len(sizes) == 3 and fullscreen and window.get_size()[0] > sizes[1][0]:
+                sizes.append(window.get_size())
+                window.unfullscreen()
+            elif len(sizes) == 4 and not fullscreen and window.get_size() == sizes[0]:
                 sizes.append(window.get_size())
                 Gtk.main_quit()
         return True
@@ -46,12 +54,13 @@ def gtk_client():
     Gtk.main()
     if min(frames.values()) < 3:
         raise RuntimeError(f"missing Wayland frame callbacks: {list(frames.values())}")
-    assert len(sizes) == 3, f"maximize/restore sizes: {sizes}"
+    assert len(sizes) == 5, f"maximize, fullscreen and restore sizes: {sizes}"
     monitor = Gdk.Display.get_default().get_monitor_at_window(windows[0].get_window())
     output = monitor.get_geometry()
-    assert sizes[1] == (output.width - 2, output.height - 30), (
+    assert sizes[1] == (output.width - dock_width - 2, output.height - 35), (
         f"maximized client {sizes[1]} did not reserve the native frame on {output.width}x{output.height}"
     )
+    assert sizes[3] == (output.width, output.height), f"fullscreen client {sizes[3]} on {output}"
     print(f"{Gdk.Display.get_default().get_name()}: {list(frames.values())} frame ticks, sizes {sizes}", flush=True)
 
 
@@ -81,59 +90,79 @@ def x11_client(wmaker):
         manager.wait(timeout=5)
 
 
-def run(binary, wmaker=None):
+def run(binary, wmaker=None, *, direct=False):
     with tempfile.TemporaryDirectory(prefix="wmaker-wayland-test-") as runtime:
         env = dict(os.environ, XDG_RUNTIME_DIR=runtime, GDK_BACKEND="wayland",
                    LIBGL_ALWAYS_SOFTWARE="1", HOME=runtime)
         if wmaker:
             env["PATH"] = os.pathsep.join((str(Path(wmaker).resolve().parent), env["PATH"]))
-        for key in ("DISPLAY", "WAYLAND_DISPLAY", "WAYLAND_SOCKET", "SESSION_MANAGER", "GNUSTEP_USER_ROOT"):
+        for key in ("DISPLAY", "WAYLAND_DISPLAY", "WAYLAND_SOCKET", "SESSION_MANAGER", "GNUSTEP_USER_ROOT", "WMAKER_USER_ROOT"):
             env.pop(key, None)
-        weston = subprocess.Popen(["weston", "-B", "headless", "--renderer=pixman",
+        weston = None if direct else subprocess.Popen(["weston", "-B", "headless", "--renderer=pixman",
                                    "--no-config", "--shell=kiosk", "-S", "host"], env=env)
         try:
-            for _ in range(100):
-                if (Path(runtime) / "host").is_socket():
-                    break
-                if weston.poll() is not None:
-                    raise RuntimeError("headless Weston exited")
-                time.sleep(0.05)
-            env["WAYLAND_DISPLAY"] = "host"
-            with (Path(runtime) / "socket.log").open("w+") as log:
-                compositor = subprocess.Popen([binary], env=env, stdout=log)
-                try:
-                    for _ in range(200):
-                        lines = Path(log.name).read_text().splitlines()
-                        names = [s.partition("=")[2] for s in lines if s.startswith("WAYLAND_DISPLAY=")]
-                        if names:
-                            break
+            if weston is not None:
+                for _ in range(100):
+                    if (Path(runtime) / "host").is_socket():
+                        break
+                    if weston.poll() is not None:
+                        raise RuntimeError("headless Weston exited")
+                    time.sleep(0.05)
+                else:
+                    raise RuntimeError("timed out waiting for Weston")
+            # Verify both the stock defaults and a personal GNUstep domain.
+            for dock_width in (64, 48):
+                if direct:
+                    env.pop("WAYLAND_DISPLAY", None)
+                else:
+                    env["WAYLAND_DISPLAY"] = "host"
+                if dock_width == 48:
+                    root = Path(runtime) / "user"
+                    defaults = root / "Defaults"
+                    defaults.mkdir(parents=True)
+                    (defaults / "WindowMaker").write_text("{ IconSize = 48; IconPosition = trv; }")
+                    (defaults / "WMState").write_text('{ Dock = { Position = "0,0"; }; }')
+                    env["WMAKER_USER_ROOT"] = str(root)
+                with (Path(runtime) / "socket.log").open("w+") as log:
+                    compositor = subprocess.Popen([binary, "--headless"] if direct else [binary], env=env, stdout=log)
+                    try:
+                        for _ in range(200):
+                            lines = Path(log.name).read_text().splitlines()
+                            names = [s.partition("=")[2] for s in lines if s.startswith("WAYLAND_DISPLAY=")]
+                            if names:
+                                break
+                            if compositor.poll() is not None:
+                                raise RuntimeError("wmaker-wayland exited at startup")
+                            time.sleep(0.05)
+                        else:
+                            raise RuntimeError("timed out waiting for wmaker-wayland")
+                        assert names[0] != "host"
+                        env["WAYLAND_DISPLAY"] = names[0]
+                        subprocess.run([sys.executable, __file__, "--client", str(dock_width)], env=env, check=True, timeout=20)
+                        if wmaker and dock_width == 64:
+                            subprocess.run(["xwayland-run", "-geometry", "800x600", "-nolisten", "tcp",
+                                            "--", sys.executable, __file__, "--x11", wmaker],
+                                           env=env, check=True, timeout=30)
                         if compositor.poll() is not None:
-                            raise RuntimeError("wmaker-wayland exited at startup")
-                        time.sleep(0.05)
-                    else:
-                        raise RuntimeError("timed out waiting for wmaker-wayland")
-                    assert names[0] != "host"
-                    env["WAYLAND_DISPLAY"] = names[0]
-                    subprocess.run([sys.executable, __file__, "--client"], env=env, check=True, timeout=20)
-                    if wmaker:
-                        subprocess.run(["xwayland-run", "-geometry", "800x600", "-nolisten", "tcp",
-                                        "--", sys.executable, __file__, "--x11", wmaker],
-                                       env=env, check=True, timeout=30)
-                    if compositor.poll() is not None:
-                        raise RuntimeError("wmaker-wayland exited during the test")
-                finally:
-                    if compositor.poll() is None:
-                        compositor.send_signal(signal.SIGTERM)
-                    compositor.wait(timeout=5)
+                            raise RuntimeError("wmaker-wayland exited during the test")
+                    finally:
+                        if compositor.poll() is None:
+                            compositor.send_signal(signal.SIGTERM)
+                        code = compositor.wait(timeout=5)
+                        if code != 0 and sys.exc_info()[0] is None:
+                            raise RuntimeError(f"wmaker-wayland did not shut down cleanly ({code})")
         finally:
-            weston.terminate()
-            weston.wait(timeout=5)
+            if weston is not None:
+                weston.terminate()
+                weston.wait(timeout=5)
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--client"]:
-        gtk_client()
+    if sys.argv[1:2] == ["--client"]:
+        gtk_client(int(sys.argv[2]))
     elif sys.argv[1:2] == ["--x11"]:
         x11_client(sys.argv[2])
+    elif sys.argv[1:2] == ["--headless"]:
+        run(*sys.argv[2:], direct=True)
     else:
         run(*sys.argv[1:])

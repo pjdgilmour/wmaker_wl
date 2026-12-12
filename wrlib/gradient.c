@@ -30,11 +30,10 @@
 
 #include "wraster.h"
 #include "wr_i18n.h"
+#include "gradient_rs.h"
 
 
-static RImage *renderHGradient(unsigned width, unsigned height, int r0, int g0, int b0, int rf, int gf, int bf);
-static RImage *renderVGradient(unsigned width, unsigned height, int r0, int g0, int b0, int rf, int gf, int bf);
-static RImage *renderDGradient(unsigned width, unsigned height, int r0, int g0, int b0, int rf, int gf, int bf);
+static RImage *renderDGradient(unsigned width, unsigned height, const RColor *from, const RColor *to);
 
 static RImage *renderMHGradient(unsigned width, unsigned height, RColor ** colors, int count);
 static RImage *renderMVGradient(unsigned width, unsigned height, RColor ** colors, int count);
@@ -66,71 +65,34 @@ RImage *RRenderMultiGradient(unsigned width, unsigned height, RColor **colors, R
 	return NULL;
 }
 
-RImage *RRenderGradient(unsigned width, unsigned height, const RColor *from, const RColor *to, RGradientStyle style)
+static unsigned int packed_rgb(const RColor *color)
 {
-	switch (style) {
-	case RHorizontalGradient:
-		return renderHGradient(width, height, from->red, from->green,
-				       from->blue, to->red, to->green, to->blue);
-	case RVerticalGradient:
-		return renderVGradient(width, height, from->red, from->green,
-				       from->blue, to->red, to->green, to->blue);
-
-	case RDiagonalGradient:
-		return renderDGradient(width, height, from->red, from->green,
-				       from->blue, to->red, to->green, to->blue);
-	}
-	assert(0);
-	return NULL;
+	return ((unsigned int)color->red << 16) | ((unsigned int)color->green << 8) | color->blue;
 }
 
-/*
- *----------------------------------------------------------------------
- * renderHGradient--
- * 	Renders a horizontal linear gradient of the specified size in the
- * RImage format with a border of the specified type.
- *
- * Returns:
- * 	A 24bit RImage with the gradient (no alpha channel).
- *
- * Side effects:
- * 	None
- *----------------------------------------------------------------------
- */
-static RImage *renderHGradient(unsigned width, unsigned height, int r0, int g0, int b0, int rf, int gf, int bf)
+RImage *RRenderGradient(unsigned width, unsigned height, const RColor *from, const RColor *to, RGradientStyle style)
 {
-	int i;
-	long r, g, b, dr, dg, db;
-	unsigned lineSize = width * 3;
 	RImage *image;
-	unsigned char *ptr;
+	size_t bytes;
 
-	image = RCreateImage(width, height, False);
-	if (!image) {
+	if (style == RDiagonalGradient)
+		return renderDGradient(width, height, from, to);
+	if (style != RHorizontalGradient && style != RVerticalGradient) {
+		assert(0);
 		return NULL;
 	}
-	ptr = image->data;
 
-	r = r0 << 16;
-	g = g0 << 16;
-	b = b0 << 16;
+	image = RCreateImage(width, height, False);
+	if (!image)
+		return NULL;
 
-	dr = ((rf - r0) << 16) / (int)width;
-	dg = ((gf - g0) << 16) / (int)width;
-	db = ((bf - b0) << 16) / (int)width;
-	/* render the first line */
-	for (i = 0; i < width; i++) {
-		*(ptr++) = (unsigned char)(r >> 16);
-		*(ptr++) = (unsigned char)(g >> 16);
-		*(ptr++) = (unsigned char)(b >> 16);
-		r += dr;
-		g += dg;
-		b += db;
-	}
-
-	/* copy the first line to the other lines */
-	for (i = 1; i < height; i++) {
-		memcpy(&(image->data[i * lineSize]), image->data, lineSize);
+	bytes = (size_t)width * height * 3;
+	/* RCreateImage uses malloc. Rust borrows an initialized byte slice. */
+	memset(image->data, 0, bytes);
+	if (!wr_gradient(image->data, bytes, width, style == RVerticalGradient,
+			 packed_rgb(from), packed_rgb(to))) {
+		RReleaseImage(image);
+		return NULL;
 	}
 	return image;
 }
@@ -177,49 +139,6 @@ static inline unsigned char *renderGradientWidth(unsigned char *ptr, unsigned wi
 
 /*
  *----------------------------------------------------------------------
- * renderVGradient--
- *      Renders a vertical linear gradient of the specified size in the
- * RImage format with a border of the specified type.
- *
- * Returns:
- *      A 24bit RImage with the gradient (no alpha channel).
- *
- * Side effects:
- *      None
- *----------------------------------------------------------------------
- */
-static RImage *renderVGradient(unsigned width, unsigned height, int r0, int g0, int b0, int rf, int gf, int bf)
-{
-	int i;
-	long r, g, b, dr, dg, db;
-	RImage *image;
-	unsigned char *ptr;
-
-	image = RCreateImage(width, height, False);
-	if (!image) {
-		return NULL;
-	}
-	ptr = image->data;
-
-	r = r0 << 16;
-	g = g0 << 16;
-	b = b0 << 16;
-
-	dr = ((rf - r0) << 16) / (int)height;
-	dg = ((gf - g0) << 16) / (int)height;
-	db = ((bf - b0) << 16) / (int)height;
-
-	for (i = 0; i < height; i++) {
-		ptr = renderGradientWidth(ptr, width, r >> 16, g >> 16, b >> 16);
-		r += dr;
-		g += dg;
-		b += db;
-	}
-	return image;
-}
-
-/*
- *----------------------------------------------------------------------
  * renderDGradient--
  *      Renders a diagonal linear gradient of the specified size in the
  * RImage format with a border of the specified type.
@@ -232,7 +151,7 @@ static RImage *renderVGradient(unsigned width, unsigned height, int r0, int g0, 
  *----------------------------------------------------------------------
  */
 
-static RImage *renderDGradient(unsigned width, unsigned height, int r0, int g0, int b0, int rf, int gf, int bf)
+static RImage *renderDGradient(unsigned width, unsigned height, const RColor *from, const RColor *to)
 {
 	RImage *image, *tmp;
 	int j;
@@ -240,16 +159,16 @@ static RImage *renderDGradient(unsigned width, unsigned height, int r0, int g0, 
 	unsigned char *ptr;
 
 	if (width == 1)
-		return renderVGradient(width, height, r0, g0, b0, rf, gf, bf);
+		return RRenderGradient(width, height, from, to, RVerticalGradient);
 	else if (height == 1)
-		return renderHGradient(width, height, r0, g0, b0, rf, gf, bf);
+		return RRenderGradient(width, height, from, to, RHorizontalGradient);
 
 	image = RCreateImage(width, height, False);
 	if (!image) {
 		return NULL;
 	}
 
-	tmp = renderHGradient(2 * width - 1, 1, r0, g0, b0, rf, gf, bf);
+	tmp = RRenderGradient(2 * width - 1, 1, from, to, RHorizontalGradient);
 	if (!tmp) {
 		RReleaseImage(image);
 		return NULL;
@@ -392,6 +311,27 @@ static RImage *renderMVGradient(unsigned width, unsigned height, RColor ** color
 	return image;
 }
 
+/* A two-pixel dimension in a multicolour diagonal uses the historical
+ * 8-bit pre-shift before interpolation. Keep that distinct from RGB24. */
+static RImage *renderNarrowMDLine(unsigned width, RColor **colors)
+{
+	RImage *line = RCreateImage(width, 1, False);
+	if (!line)
+		return NULL;
+
+	const int first[] = { colors[0]->red, colors[0]->green, colors[0]->blue };
+	const int last[] = { colors[1]->red, colors[1]->green, colors[1]->blue };
+	for (unsigned c = 0; c < 3; c++) {
+		unsigned int value = (unsigned int)first[c] << 24;
+		int delta = (int)((unsigned int)(last[c] - first[c]) << 24) / (int)width;
+		for (unsigned x = 0; x < width; x++) {
+			line->data[x * 3 + c] = (unsigned char)(value >> 16);
+			value += delta;
+		}
+	}
+	return line;
+}
+
 static RImage *renderMDGradient(unsigned width, unsigned height, RColor ** colors, int count)
 {
 	RImage *image, *tmp;
@@ -419,9 +359,7 @@ static RImage *renderMDGradient(unsigned width, unsigned height, RColor ** color
 	if (count > 2)
 		tmp = renderMHGradient(2 * width - 1, 1, colors, count);
 	else
-		tmp = renderHGradient(2 * width - 1, 1, colors[0]->red << 8,
-				      colors[0]->green << 8, colors[0]->blue << 8,
-				      colors[1]->red << 8, colors[1]->green << 8, colors[1]->blue << 8);
+		tmp = renderNarrowMDLine(2 * width - 1, colors);
 
 	if (!tmp) {
 		RReleaseImage(image);

@@ -1,6 +1,6 @@
 mod compositor;
 pub mod decoration;
-mod xdg_shell;
+pub(crate) mod xdg_shell;
 
 use crate::WindowMaker;
 
@@ -15,6 +15,9 @@ use smithay::wayland::output::OutputHandler;
 use smithay::wayland::selection::data_device::{
     set_data_device_focus, ClientDndGrabHandler, DataDeviceHandler, DataDeviceState,
     ServerDndGrabHandler,
+};
+use smithay::wayland::selection::primary_selection::{
+    set_primary_focus, PrimarySelectionHandler, PrimarySelectionState,
 };
 use smithay::wayland::selection::SelectionHandler;
 use smithay::{delegate_data_device, delegate_output, delegate_seat};
@@ -31,13 +34,16 @@ impl SeatHandler for WindowMaker {
     fn cursor_image(
         &mut self,
         _seat: &Seat<Self>,
-        _image: smithay::input::pointer::CursorImageStatus,
+        image: smithay::input::pointer::CursorImageStatus,
     ) {
+        self.cursor = image;
+        self.needs_redraw = true;
     }
 
     fn focus_changed(&mut self, seat: &Seat<Self>, focused: Option<&WlSurface>) {
         let dh = &self.display_handle;
         let client = focused.and_then(|s| dh.get_client(s.id()).ok());
+        set_primary_focus(dh, seat, client.clone());
         set_data_device_focus(dh, seat, client);
     }
 }
@@ -62,6 +68,14 @@ impl ClientDndGrabHandler for WindowMaker {}
 impl ServerDndGrabHandler for WindowMaker {}
 
 delegate_data_device!(WindowMaker);
+
+impl PrimarySelectionHandler for WindowMaker {
+    fn primary_selection_state(&self) -> &PrimarySelectionState {
+        &self.primary_selection_state
+    }
+}
+
+smithay::delegate_primary_selection!(WindowMaker);
 
 //
 // Wl Output & Xdg Output

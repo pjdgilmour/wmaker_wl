@@ -1,0 +1,15 @@
+{
+  "unit": "blur.c",
+  "files": 1,
+  "fingerprint": "321ef1b4f7a527c6",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 552,
+  "cases_hash": "a686c7ae80763586",
+  "generated": 552,
+  "dropped": 0,
+  "inapplicable": 0
+}

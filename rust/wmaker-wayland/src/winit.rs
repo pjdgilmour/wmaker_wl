@@ -43,7 +43,7 @@ pub fn init_winit(
     output.change_current_state(
         Some(mode),
         Some(Transform::Flipped180),
-        None,
+        Some(smithay::output::Scale::Fractional(state.preferences.scale)),
         Some((0, 0).into()),
     );
     output.set_preferred(mode);
@@ -80,13 +80,14 @@ pub fn init_winit(
                         None,
                         None,
                     );
-                    state.output_resized(size.to_logical(1));
+                    state.output_resized(state.output_rect().size);
                     state.needs_redraw = true;
                 }
                 WinitEvent::Input(event) => {
                     state.process_input_event(event);
                     state.needs_redraw = true;
                 }
+                WinitEvent::Focus(false) => state.cancel_hot_corner(),
                 WinitEvent::Redraw => {
                     if let Err(error) = render_frame(
                         &mut backend.borrow_mut(),
@@ -98,20 +99,7 @@ pub fn init_winit(
                         state.loop_signal.stop();
                         return;
                     }
-                    state.space.elements().for_each(|window| {
-                        window.send_frame(
-                            &output,
-                            state.start_time.elapsed(),
-                            Some(Duration::ZERO),
-                            |_, _| Some(output.clone()),
-                        )
-                    });
-
-                    state.space.refresh();
-                    for space in &mut state.inactive {
-                        space.refresh();
-                    }
-                    state.popups.cleanup();
+                    state.finish_frame(&output);
                 }
                 WinitEvent::CloseRequested => {
                     state.loop_signal.stop();
@@ -132,10 +120,7 @@ fn render_frame(
     let age = backend.buffer_age().unwrap_or(0);
     let damage = {
         let (renderer, mut framebuffer) = backend.bind()?;
-        let logical = state
-            .space
-            .output_geometry(output)
-            .expect("mapped backend output");
+        let logical = state.logical_output(output).expect("mapped backend output");
         let elements = crate::frame::elements(state, renderer, logical)?;
         tracker
             .render_output(

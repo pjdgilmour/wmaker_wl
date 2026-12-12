@@ -1,0 +1,1 @@
+-Dwm_icon_grid=wm_icon_grid__original -Dwm_icon_point=wm_icon_point__original

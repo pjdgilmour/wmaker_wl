@@ -1,0 +1,55 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "/home/paulo/Desenvolvimento/wmaker_wl/migration/reference/token",
+  "unit": "token.c",
+  "language": "c",
+  "kind": "c-abi",
+  "crate_name": "token-rs",
+  "exports": [
+    {
+      "name": "wm_token_next",
+      "file": "token.c",
+      "line": 31,
+      "params": [
+        {
+          "name": "word",
+          "ts_type": "bytes",
+          "optional": false,
+          "rest": false,
+          "native_type": "const unsigned char*"
+        },
+        {
+          "name": "len",
+          "ts_type": "len:0",
+          "optional": false,
+          "rest": false,
+          "native_type": "size_t"
+        },
+        {
+          "name": "dest",
+          "ts_type": "buffer",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned char*"
+        },
+        {
+          "name": "capacity",
+          "ts_type": "len:2",
+          "optional": false,
+          "rest": false,
+          "native_type": "size_t"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "size_t",
+      "prototype": "size_t wm_token_next(const unsigned char *word, size_t len, unsigned char *dest, size_t capacity)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "replace"
+}

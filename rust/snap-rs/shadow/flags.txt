@@ -1,0 +1,1 @@
+-Dwm_snap_direction=wm_snap_direction__original -Dwm_snap_rect=wm_snap_rect__original

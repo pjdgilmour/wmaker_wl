@@ -65,6 +65,21 @@ libWINGs_la_SOURCES = 	\
 	wview.c \
 	wwindow.c
 
+CLEANFILES = wutil-token.s
+if HAVE_LD_VERSION_SCRIPT
+libWUtil_la_LDFLAGS += -Wl,--version-script=wutil-token.map
+EXTRA_libWUtil_la_DEPENDENCIES = wutil-token.map
+CLEANFILES += wutil-token.map
+wutil-token.map: Makefile
+	$(AM_V_GEN)echo '{ local: wm_token_next; rust_anything_*; _R*token_rs*; };' > $@
+endif
+nodist_libWUtil_la_SOURCES = wutil-token.s
+token_dir = $(top_srcdir)/rust/token-rs
+wutil-token.s: $(token_dir)/src/lib.rs $(token_dir)/src/port.rs
+	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name token_rs --crate-type=lib \
+	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=asm \
+	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(token_dir)/src/lib.rs
+
 libWUtil_la_SOURCES = 	\
 	array.c \
 	bagtree.c \

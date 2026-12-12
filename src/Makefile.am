@@ -154,7 +154,7 @@ endif
 
 AM_CFLAGS = @PANGO_CFLAGS@
 
-AM_CPPFLAGS = $(DFLAGS) \
+AM_CPPFLAGS = -I$(top_srcdir)/rust/clip-rs/include -I$(top_srcdir)/rust/resistance-rs/include -I$(top_srcdir)/rust/snap-rs/include -I$(top_srcdir)/rust/yard-rs/include $(DFLAGS) \
 	-I$(top_builddir)/wrlib \
 	-I$(top_srcdir)/WINGs -I$(top_builddir)/WINGs \
 	@HEADER_SEARCH_PATH@
@@ -170,7 +170,32 @@ $(geometry_archive): $(geometry_dir)/src/lib.rs $(geometry_dir)/src/port.rs $(ge
 clean-local:
 	rm -rf "$(geometry_target)"
 
+clip_dir = $(top_srcdir)/rust/clip-rs
+clip-rs.$(OBJEXT): $(clip_dir)/src/lib.rs $(clip_dir)/src/port.rs
+	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name clip_rs --crate-type=lib \
+	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=obj \
+	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(clip_dir)/src/lib.rs
+
+yard_dir = $(top_srcdir)/rust/yard-rs
+yard-rs.$(OBJEXT): $(yard_dir)/src/lib.rs $(yard_dir)/src/port.rs
+	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name yard_rs --crate-type=lib \
+	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=obj \
+	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(yard_dir)/src/lib.rs
+
+snap_dir = $(top_srcdir)/rust/snap-rs
+snap-rs.$(OBJEXT): $(snap_dir)/src/lib.rs $(snap_dir)/src/port.rs
+	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name snap_rs --crate-type=lib \
+	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=obj \
+	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(snap_dir)/src/lib.rs
+
+resistance_dir = $(top_srcdir)/rust/resistance-rs
+resistance-rs.$(OBJEXT): $(resistance_dir)/src/lib.rs $(resistance_dir)/src/port.rs
+	$(AM_V_GEN)$(RUSTC) --edition=2024 --crate-name resistance_rs --crate-type=lib \
+	  -C opt-level=3 -C relocation-model=pic -C panic=abort --emit=obj \
+	  $(if $(RUST_TARGET),--target $(RUST_TARGET)) -o $@ $(resistance_dir)/src/lib.rs
+
 wmaker_LDADD = \
+	resistance-rs.$(OBJEXT) snap-rs.$(OBJEXT) clip-rs.$(OBJEXT) yard-rs.$(OBJEXT) \
 	$(geometry_archive) \
 	$(top_builddir)/WINGs/libWINGs.la\
 	$(top_builddir)/WINGs/libWUtil.la\

@@ -1,0 +1,62 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "/home/paulo/Desenvolvimento/wmaker_wl/migration/reference/bevel",
+  "unit": "bevel.c",
+  "language": "c",
+  "kind": "c-abi",
+  "crate_name": "bevel-rs",
+  "exports": [
+    {
+      "name": "wr_bevel",
+      "file": "bevel.c",
+      "line": 114,
+      "params": [
+        {
+          "name": "pixels",
+          "ts_type": "buffer",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned char*"
+        },
+        {
+          "name": "len",
+          "ts_type": "len:0",
+          "optional": false,
+          "rest": false,
+          "native_type": "size_t"
+        },
+        {
+          "name": "width",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "channels",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "unsigned int"
+        },
+        {
+          "name": "bevel_type",
+          "ts_type": "int",
+          "optional": false,
+          "rest": false,
+          "native_type": "int"
+        }
+      ],
+      "returns": "int",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "native_return": "unsigned int",
+      "prototype": "unsigned int wr_bevel(unsigned char *pixels, size_t len, unsigned int width, unsigned int channels, int bevel_type)"
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "replace"
+}

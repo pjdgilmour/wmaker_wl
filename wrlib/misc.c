@@ -25,6 +25,7 @@
 #include <X11/Xlib.h>
 
 #include "wraster.h"
+#include "bevel_rs.h"
 #include "imgformat.h"
 #include "convert.h"
 #include "wr_i18n.h"
@@ -32,55 +33,17 @@
 
 void RBevelImage(RImage * image, int bevel_type)
 {
-	RColor color;
-	RColor cdelta;
-	int w, h;
+	unsigned int channels;
+	size_t len;
 
-	if (image->width < 3 || image->height < 3)
+	if (!image->data || image->width < 3 || image->height < 3 ||
+	    image->width > 20000 || image->height > 20000)
 		return;
 
-	w = image->width;
-	h = image->height;
-	if (bevel_type > 0) {	/* raised */
-		/* top */
-		cdelta.alpha = 0;
-		cdelta.red = cdelta.green = cdelta.blue = 80;
-		ROperateLine(image, RAddOperation, 0, 0, w - 1, 0, &cdelta);
-		if (bevel_type == RBEV_RAISED3 && w > 3)
-			ROperateLine(image, RAddOperation, 1, 1, w - 3, 1, &cdelta);
-
-		/* left */
-		ROperateLine(image, RAddOperation, 0, 1, 0, h - 1, &cdelta);
-		if (bevel_type == RBEV_RAISED3 && h > 3)
-			ROperateLine(image, RAddOperation, 1, 2, 1, h - 3, &cdelta);
-
-		/* bottom */
-		color.alpha = 255;
-		color.red = color.green = color.blue = 0;
-		cdelta.red = cdelta.green = cdelta.blue = 40;
-		if (bevel_type == RBEV_RAISED2 || bevel_type == RBEV_RAISED3) {
-			ROperateLine(image, RSubtractOperation, 0, h - 2, w - 3, h - 2, &cdelta);
-			RDrawLine(image, 0, h - 1, w - 1, h - 1, &color);
-		} else {
-			ROperateLine(image, RSubtractOperation, 0, h - 1, w - 1, h - 1, &cdelta);
-		}
-
-		/* right */
-		if (bevel_type == RBEV_RAISED2 || bevel_type == RBEV_RAISED3) {
-			ROperateLine(image, RSubtractOperation, w - 2, 0, w - 2, h - 2, &cdelta);
-			RDrawLine(image, w - 1, 0, w - 1, h - 2, &color);
-		} else {
-			ROperateLine(image, RSubtractOperation, w - 1, 0, w - 1, h - 2, &cdelta);
-		}
-	} else {		/* sunken */
-		cdelta.alpha = 0;
-		cdelta.red = cdelta.green = cdelta.blue = 40;
-		ROperateLine(image, RSubtractOperation, 0, 0, w - 1, 0, &cdelta);	/* top */
-		ROperateLine(image, RSubtractOperation, 0, 1, 0, h - 1, &cdelta);	/* left */
-		cdelta.red = cdelta.green = cdelta.blue = 80;
-		ROperateLine(image, RAddOperation, 0, h - 1, w - 1, h - 1, &cdelta);	/* bottom */
-		ROperateLine(image, RAddOperation, w - 1, 0, w - 1, h - 2, &cdelta);	/* right */
-	}
+	/* Match RCreateImage's size limits and exclude its four padding bytes. */
+	channels = image->format == RRGBAFormat ? 4 : 3;
+	len = (size_t)image->width * image->height * channels;
+	(void)wr_bevel(image->data, len, image->width, channels, bevel_type);
 }
 
 void RFillImage(RImage * image, const RColor * color)

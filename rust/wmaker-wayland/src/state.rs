@@ -15,7 +15,7 @@ use smithay::{
     wayland::{
         compositor::{CompositorClientState, CompositorState},
         output::OutputManagerState,
-        selection::data_device::DataDeviceState,
+        selection::{data_device::DataDeviceState, primary_selection::PrimarySelectionState},
         shell::xdg::XdgShellState,
         shm::ShmState,
         socket::ListeningSocketSource,
@@ -26,27 +26,41 @@ use crate::CalloopData;
 
 pub struct WindowMaker {
     pub kde_decoration: smithay::wayland::shell::kde::decoration::KdeDecorationState,
+    pub snap_preview: Option<smithay::utils::Rectangle<i32, Logical>>,
     pub pressed_frame: Option<(Window, crate::frame::Part)>,
     pub start_time: std::time::Instant,
     pub socket_name: OsString,
     pub display_handle: DisplayHandle,
 
+    pub cascade_index: i32,
+    pub pending_raise: Option<(Window, std::time::Instant)>,
+    pub shell: crate::shell::Shell,
+    pub saved: crate::restore::Session,
     pub preferences: crate::preferences::Preferences,
     pub classic: bool,
+    pub cursor: smithay::input::pointer::CursorImageStatus,
+    #[cfg(feature = "drm")]
+    pub session: Option<smithay::backend::session::libseat::LibSeatSession>,
     pub needs_redraw: bool,
     pub space: Space<Window>,
     pub inactive: [Space<Window>; 10],
     pub workspace: usize,
+    pub last_workspace: usize,
+    #[cfg(feature = "drm")]
+    pub forwarded_buttons: std::collections::HashSet<u32>,
     pub intercepted: std::collections::HashSet<smithay::backend::input::Keycode>,
     pub loop_signal: LoopSignal,
 
     // Smithay State
     pub compositor_state: CompositorState,
+    pub surfaces:
+        std::collections::HashMap<smithay::reexports::wayland_server::backend::ObjectId, WlSurface>,
     pub xdg_shell_state: XdgShellState,
     pub shm_state: ShmState,
     pub output_manager_state: OutputManagerState,
     pub seat_state: SeatState<WindowMaker>,
     pub data_device_state: DataDeviceState,
+    pub primary_selection_state: PrimarySelectionState,
     pub popups: PopupManager,
 
     pub seat: Seat<Self>,
@@ -72,7 +86,8 @@ impl WindowMaker {
         let kde_decoration =
             KdeDecorationState::new::<Self>(&dh, if classic { Mode::Client } else { Mode::Server });
         smithay::wayland::viewporter::ViewporterState::new::<Self>(&dh);
-        let compositor_state = CompositorState::new::<Self>(&dh);
+        smithay::wayland::fractional_scale::FractionalScaleManagerState::new::<Self>(&dh);
+        let compositor_state = CompositorState::new_v6::<Self>(&dh);
         use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel::WmCapabilities;
         let xdg_shell_state = XdgShellState::new_with_capabilities::<Self>(
             &dh,
@@ -80,12 +95,14 @@ impl WindowMaker {
                 WmCapabilities::Fullscreen,
                 WmCapabilities::Maximize,
                 WmCapabilities::Minimize,
+                WmCapabilities::WindowMenu,
             ],
         );
         let shm_state = ShmState::new::<Self>(&dh, vec![]);
         let output_manager_state = OutputManagerState::new_with_xdg_output::<Self>(&dh);
         let mut seat_state = SeatState::new();
         let data_device_state = DataDeviceState::new::<Self>(&dh);
+        let primary_selection_state = PrimarySelectionState::new::<Self>(&dh);
         let popups = PopupManager::default();
 
         let mut seat: Seat<Self> = seat_state.new_wl_seat(&dh, "wmaker");
@@ -95,28 +112,45 @@ impl WindowMaker {
         let socket_name = Self::init_wayland_listener(display, event_loop)?;
         let loop_signal = event_loop.get_signal();
 
+        let mut shell = crate::shell::Shell::default();
+        if !classic {
+            shell.scan_applications();
+        }
         Ok(Self {
             kde_decoration,
             pressed_frame: None,
+            snap_preview: None,
             start_time,
             display_handle: dh,
 
+            cascade_index: 0,
+            pending_raise: None,
+            shell,
+            saved: Default::default(),
             preferences: crate::preferences::Preferences::load(),
             classic,
+            cursor: smithay::input::pointer::CursorImageStatus::default_named(),
+            #[cfg(feature = "drm")]
+            session: None,
             needs_redraw: true,
             space,
             inactive: Default::default(),
             workspace: 0,
+            last_workspace: 0,
+            #[cfg(feature = "drm")]
+            forwarded_buttons: Default::default(),
             intercepted: Default::default(),
             loop_signal,
             socket_name,
 
             compositor_state,
+            surfaces: Default::default(),
             xdg_shell_state,
             shm_state,
             output_manager_state,
             seat_state,
             data_device_state,
+            primary_selection_state,
             popups,
             seat,
         })
@@ -150,6 +184,43 @@ impl WindowMaker {
         )?;
 
         Ok(socket_name)
+    }
+
+    pub fn finish_frame(&mut self, output: &smithay::output::Output) {
+        use std::time::Duration;
+        let Some(geo) = self.logical_output(output) else {
+            return;
+        };
+        if let smithay::input::pointer::CursorImageStatus::Surface(s) = &self.cursor {
+            if geo == self.pointer_output() {
+                smithay::desktop::utils::send_frames_surface_tree(
+                    s,
+                    output,
+                    self.start_time.elapsed(),
+                    Some(Duration::ZERO),
+                    |_, _| Some(output.clone()),
+                );
+            }
+        }
+        self.space.elements().for_each(|window| {
+            if let Some(rect) = self.space.element_geometry(window) {
+                if self.output_for(rect) != geo {
+                    return;
+                }
+            }
+            window.send_frame(
+                output,
+                self.start_time.elapsed(),
+                Some(Duration::ZERO),
+                |_, _| Some(output.clone()),
+            )
+        });
+
+        self.space.refresh();
+        for space in &mut self.inactive {
+            space.refresh();
+        }
+        self.popups.cleanup();
     }
 
     pub fn surface_under(

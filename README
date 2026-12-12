@@ -325,7 +325,7 @@ To repeat the comparison from the source root:
     rust-anything diff rust/geometry-rs
     rust-anything gate rust/geometry-rs
 
-The experimental wmaker-wayland executable uses Smithay 0.7 and shares the
+The wmaker-wayland compositor uses Smithay 0.7 and shares the
 geometry crate. It also uses libwraster's RGB/HSV conversions from
 rust/color-rs to shade solid Window Maker frame textures. The public libwraster
 functions RRGBtoHSV and RHSVtoRGB retain their C signatures. To verify this
@@ -333,42 +333,271 @@ port, run `rust-anything gate rust/color-rs`. The full `make check` also
 compares the public library against the C reference for every 24-bit RGB
 colour and every HSV colour with a hue between 0 and 359 degrees.
 
+The clients use smithay-client-toolkit (see LICENSE-SCTK in the same crate).
 The Wayland backend and protocol handlers are adapted from Smithay's
 Smallvil example (see rust/wmaker-wayland/LICENSE-Smithay).
 
+Build the Rust desktop independently of the X11 source tree with
+Makefile.wayland. With FEATURES=nested it runs in a window on an existing
+desktop. The default FEATURES=drm is for direct display and virtual use.
+FEATURES=nested,drm enables both, and FEATURES= builds only the virtual
+backend. These builds use system libraries and embed the default resources.
+
+    make -f Makefile.wayland FEATURES=nested check
+    make -f Makefile.wayland FEATURES=nested PREFIX="$PWD/build-local" install
+    build-local/bin/wmaker-wayland
+
 Build the nested compositor with Rust 1.97+, Cargo, pkg-config and the EGL,
-Wayland and xkbcommon development libraries:
+Wayland, Pixman and xkbcommon development libraries.
 
     cargo build --release --locked --manifest-path rust/wmaker-wayland/Cargo.toml
-    rust/wmaker-wayland/target/release/wmaker-wayland -- weston-terminal
+    rust/wmaker-wayland/target/release/wmaker-wayland
 
-The command after -- receives the new WAYLAND_DISPLAY. The compositor also
+The optional command after -- receives the new WAYLAND_DISPLAY. The compositor also
 prints its socket name for launching additional clients from another terminal.
 Click to focus, use Alt+Tab to cycle windows and Alt+1 through Alt+0 to switch
 between ten workspaces. Ctrl+Alt+Backspace exits the compositor. Native
 xdg-shell windows can request a move, resize, maximize or fullscreen.
+Keyboard focus controls access to both the clipboard and the separate
+primary selection used by clients for middle-click paste.
 
-To build and install both binaries and the Wayland login entry in the
-configured prefix:
+HiDPI display scale
+~~~~~~~~~~~~~~~~~~~
+
+In wprefs-wayland open Appearance, select Display scale (HiDPI) and
+choose 100%, 125%, 150% or 200%. Click Save or press Enter. The native
+compositor reloads the setting for every output without restarting.
+The default is 100%. The equivalent terminal commands are
+
+    wdwrite WindowMaker WaylandScale 150
+    wdwrite WindowMaker WaylandScale 100
+
+The second command restores the default. WaylandScale is a percentage
+in the personal WindowMaker domain. Unsupported values fall back to 100%.
+Physical output modes stay unchanged. Window positions, sizes, menu bounds
+and icon preferences use logical coordinates. Clients can request
+wp_fractional_scale_v1. Integer-only clients are offered a 2x buffer at
+125%, 150% and 200%. In --classic mode restart to pick up a new setting.
+
+Native desktop controls
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Right-click the background or press F12 for the application menu. The shell
+uses the title and order of supported WMRootMenu entries. Point at a row
+with an arrow or press Right to open its submenu. Left or Escape goes back.
+WMRootMenu also supplies shortcuts attached to menu commands.
+
+Double-click the Dock logo to open preferences or the next tile to launch
+a terminal. SingleClickLaunch enables one-click launching. Select Run from the application menu to enter a command. On the Clip, the upper-right arrow
+advances one workspace and the lower-left arrow goes back. Click the centre
+to choose a workspace or right-click to rename it. The middle mouse button
+on the background and F11 list windows on all workspaces, including
+miniatures. Right-click the Dock or a launcher to
+add a command, move the Dock or remove an unlocked launcher. These edits
+update WMState.
+
+Right-click a native title bar or use Ctrl+Escape for the window menu.
+Choose Move to… to send the window to another workspace. With multiple
+outputs, Next monitor moves the window across
+screens. The Dock, Clip and miniatures stay on the leftmost screen. Alt+M
+miniaturizes. Close and Maximize have no default key. Double-click a native
+title to shade or unshade a window. DbClickFullScreen switches that gesture
+to maximize. The mouse wheel over a title also shades and unshades.
+
+The Rust shell reads GNUstep text property lists directly. It combines
+bundled defaults, <prefix>/etc/WindowMaker and $WMAKER_USER_ROOT/Defaults
+(default $HOME/GNUstep/Defaults). Changes to the four personal domains below are
+detected automatically when no menu or pointer grab is active.
+
+  WindowMaker    Background textures, title colours and gradients, title font,
+                 IconBack, IconTitleFont, ClipTitleFont, ShowClipTitle,
+                 menu fonts and solid colours, SingleClickLaunch,
+                 FocusMode, EdgeResistance, Attraction, centred
+                 placement, cascade and random placement, DisableDock, DisableClip, IconPosition and
+                 IconSize (16 to 256 pixels in Wayland), AutoArrangeIcons,
+                 WindowSnapping, SnapEdgeDetect, SnapCornerDetect and
+                 SnapToTopMaximizesFullscreen.
+  WMWindowAttributes   Match the Wayland app ID or Dock name for Icon,
+                 StartWorkspace, StartMiniaturized, DontSaveSession and
+                 SkipWindowList.
+  WMState        Dock side and launch commands, names for ten workspaces.
+  WMRootMenu     Inline or external plist menus, static OPEN_MENU files and
+                 nested EXEC and SHEXEC items without prompts. Locale-specific
+                 files such as plmenu.pt_BR and plmenu.pt take precedence.
+
+The shell uses the bundled Window Maker TIFF and XPM icons. Set WMAKER_TERMINAL to
+a command with optional quoted arguments to override the terminal tile and
+the Terminal menu item. The default search order is weston-terminal, foot,
+alacritty, kitty, ptyxis and kgx. Legacy pipe menus, dockapps and the full
+WPrefs remain in the classic desktop. X11-only programs require an X server.
+Both desktops share the icon grid, snap geometry, resistance, two-colour
+gradients, alpha blending, orthogonal image transforms, nearest-neighbour
+scaling, blur, bevels, Clip button geometry and the WINGs command tokenizer.
+Run the thirteen rust-anything
+gates listed in rust/MAP.md. See rust/blur-rs/README.md for the bounded
+replacement of an out-of-bounds read in the original filter.
+
+Set WindowSnapping = YES in the WindowMaker domain to preview the target
+when dragging a title to an edge or corner. Releasing the button tiles the
+window within the work area. SnapToTopMaximizesFullscreen = YES makes the
+top edge maximize instead of selecting the upper half.
+
+Native sessions
+~~~~~~~~~~~~~~~
+
+In the bundled menu, use F12 > Session > Save Session to record the active workspace and window layout in
+$WMAKER_USER_ROOT/Defaults/WMStateWayland. The default root is $HOME/GNUstep.
+F12 > Session > Clear Session asks for confirmation. Ctrl+Alt+Left/Right changes
+workspace. Workspace Preferences controls wraparound. Window Focus controls
+focus for new windows. Expert User Preferences contains SaveSessionOnExit. Automatic saving is off by
+default. Clearing a session suppresses automatic saving until a new manual
+save or a restart.
+
+    wmaker-wayland --restore
+    wmaker-wayland --restore --autolaunch
+    wmaker-wayland --dont-restore --no-autolaunch
+
+The login entry and direct DRM mode restore the saved session and run Dock
+items marked AutoLaunch. Nested and virtual runs require explicit options
+for these two operations. A virtual run saves on exit only with --restore.
+The native desktop stores application IDs, workspace, geometry and window
+states. It reopens registered programs it launched through the Dock, XDG
+application menu or built-in Terminal and Preferences entries. It resolves
+these references against the current configuration. It never replays free
+form commands from a saved layout. Windows from other launchers can recover
+their layout by application ID when started manually. Applications that
+fork, delegate to another process or manage multiple documents may need
+manual reopening. Each application remains responsible for its documents.
+
+Native programs
+~~~~~~~~~~~~~~~
+
+Double-click the Dock logo to open Preferences.
+wprefs-wayland starts with the classic banner and 16 sections in the order
+used by WPrefs.app. Scroll over the toolbar, drag the horizontal thumb or
+press Tab to reach the other sections. The third icon from the right opens
+Appearance. Use the Options tab to change the HiDPI scale. Enable Balloon Help for icon labels.
+Revert Page discards only that section's pending edits. Revert All reloads
+the saved settings. Click Save to apply the changes. A dagger (†) marks
+settings written for the classic X11 desktop only. Mouse acceleration
+in a nested session belongs to the host.
+
+Expert User Preferences includes all 30 options from the classic build
+with RandR and without XKB_MODELOCK. The native window switcher can cycle
+across workspaces, limit candidates to the monitor under the pointer and
+skip minimized windows. DisableMiniwindows hides their icons. Use the
+window list (F11 by default) to bring them back.
+
+In Appearance, click a preview region or choose its name in the popup.
+Double-click a texture to apply it to that region. New and Edit open the
+texture panel. To change text colors, drag a swatch onto the main color
+well. The Options tab controls menu style and window title alignment.
+
+The keyboard panel lists 95 actions, 61 implemented in the compositor.
+Select an action and click Capture for a free key
+combination or click the shortcut field to type one, for example Control+Shift+F7. Clear
+disables an action. The host or the compositor can intercept existing
+shortcuts. Ctrl+Alt+Backspace remains reserved. The four hot corners are
+off by default. Assign only trusted shell commands. An empty field removes
+a corner action. Drag items from the three menu palettes into the floating
+menu to edit static WMRootMenu property lists.
+External menu references and scripts remain protected. Changes to WMRootMenu
+and WindowMaker are saved separately. The native font panel covers window,
+menu, icon and Clip labels. Compact windows use lists for some controls.
+
+    wmsetbg-wayland --parse '(hgradient,"#273456","#607294")'
+    wmsetbg-wayland --workspace 2 --fillscale /path/to/picture.jpg
+    wmsetbg-wayland --workspace 2 --clear
+    wmiv-wayland /path/to/pictures
+    wmmenugen-wayland --locale pt_BR
+    wmmenugen-wayland -parser=wmconfig /path/to/wmconfig
+    getstyle-wayland > my.style
+    setstyle-wayland my.style
+
+wmsetbg-wayland always persists settings. wmiv-wayland supports PNG, JPEG,
+BMP, TIFF and PNM. Use F for fullscreen, R or L to rotate, H or V to
+flip, B for an in-memory blur, Backspace to reopen the original file,
+D for a slideshow and Q to close. The theme tools also support .themed packages. Import
+trusted themes only, since they can change arbitrary WindowMaker settings.
+The Wayland session implements a subset of the original textures and fonts.
+
+To reproduce classic menu output from trusted files, use
+    wmmenugen-wayland --compat -parser=wmconfig /path/to/wmconfig
+The compatibility mode emits SHEXEC commands, which the desktop may
+pass to a shell. Native mode generates EXEC argument lists by default.
+
+Wayland builds install Rust replacements for wdread, wdwrite, geticonset,
+seticons and convertfonts. Use an absolute path inside WMAKER_USER_ROOT
+for convertfonts. Like the original, it can report success without writing
+other destinations. The X11-only build retains their C versions. To compare in
+private profiles, use the paths to the C and Rust executable directories.
+
+    python3 test/wayland-defaults.py C_BIN_DIR RUST_BIN_DIR
+    python3 test/wayland-iconset.py C_BIN_DIR RUST_BIN_DIR
+    python3 test/wayland-style.py C_BIN_DIR RUST_BIN_DIR
+    python3 test/wayland-convertfonts.py C_BIN_DIR RUST_BIN_DIR
+    python3 test/wayland-wmconfig.py C_BIN_DIR RUST_BIN_DIR
+    python3 test/wayland-outputs.py RUST_BIN_DIR/wmaker-wayland
+    python3 test/wayland-hidpi.py RUST_BIN_DIR  # GTK 4 and PyGObject
+    python3 test/wayland-selection.py RUST_BIN_DIR/wmaker-wayland
+    python3 test/wayland-desktop.py RUST_BIN_DIR
+    python3 test/wayland-session.py RUST_BIN_DIR
+    python3 test/rust-abi.py OLD_LIBRARY_DIR NEW_LIBRARY_DIR
+
+Combined build
+~~~~~~~~~~~~~~
+
+To install both desktops and the Wayland login entry in the configured prefix:
 
     ./autogen.sh
     ./configure --enable-wayland
     make
     make install
 
-The Wayland login entry runs Weston with its DRM backend and kiosk shell to
-provide the display and input seat, then starts wmaker-wayland and
-weston-terminal. The same session can be started from a local TTY with
-"wmaker-wayland --tty -- weston-terminal". The nested backend currently
-presents one output.
+On Linux, use ./configure --enable-wayland=drm to add direct display and
+input support. Install the development packages for libseat, libinput
+(1.19 or later) and libudev. The session entry starts wmaker-wayland --tty
+--restore --autolaunch with its own Dock and Clip. With DRM enabled it opens a local seat through
+libseat, typically via logind or seatd. From an active local text console
+with XDG_RUNTIME_DIR set, run as the logged-in user.
+
+    wmaker-wayland --drm
+    wmaker-wayland --drm -- foot
+
+Use Ctrl+Alt+F1 through F12 to request a VT switch. Direct KMS is experimental.
+It lays out usable controllers on the first working GPU from left to right,
+aligned at the top, using Pixman and shared-memory clients. All monitors
+share the current workspace. Screen configuration is fixed at startup.
+GPU acceleration, output hotplug and multiple GPUs are pending.
+The physical output and VT lifecycle still require validation on hardware.
+Use --weston to delegate the seat to Weston's kiosk shell. This is also
+the --tty default in the standard build without the drm feature.
+
+For a direct and virtual output build without Winit, the X11 desktop,
+Weston or EGL, use Cargo alone.
+
+    cargo build --locked --release --no-default-features --features drm \
+        --manifest-path rust/wmaker-wayland/Cargo.toml
+    rust/wmaker-wayland/target/release/wmaker-wayland --headless
+
+The --headless option provides a virtual 1280x720 output with no host
+window or physical input. For two virtual outputs try
+
+    wmaker-wayland --headless=960x640,800x600
+
+Up to eight virtual outputs are accepted, each axis between 64 and 8192
+pixels, with a combined limit of 33,554,432 pixels. Both software backends
+use the same renderer.
+The regular Cargo build also offers nested execution without a flag.
 
 Native clients that negotiate server-side decorations through xdg-decoration
 or KDE server-decoration get a Window Maker title bar. Drag the title to
 move the window and the lower grips to resize it. The left button
 miniaturizes the window. Click its icon to restore it. The right button
 closes it. Applications that draw their own title bar keep it. The native
-frame reads solid focused and unfocused title colours, text colours, the title
-font family and the solid resize bar colour from the WindowMaker defaults.
+frame reads focused and unfocused title colours, text colours, the title
+font family and the resize bar from the WindowMaker defaults. The title and
+grip support solid colours and horizontal or vertical two-colour gradients.
 
 For the classic Dock, Clip, menus, WPrefs and X11 applications, run the X11
 desktop as one surface inside the native compositor. This requires Xwayland,
@@ -379,11 +608,13 @@ executable or on PATH:
 
 The classic desktop reads its usual GNUstep defaults. Its X11 windows stay
 inside its Xwayland surface. Native clients use the compositor socket.
-In classic mode Alt shortcuts go to the embedded desktop. The native shell
-reads solid WorkspaceBack colours (hex or rgb:) and centred WindowPlacement
-from the WindowMaker domain at startup when wdread is available.
+In classic mode Alt shortcuts go to the embedded desktop. The Wayland desktop reads its preferences independently of wdread.
 
-For a headless smoke test, install Weston, Python GObject and GTK 3, then run:
+The software rendering test needs Python GObject and GTK 3.
+
+    python3 test/wayland-smoke.py --headless /path/to/wmaker-wayland
+
+To test the nested renderer as well, install Weston and run
 
     python3 test/wayland-smoke.py /path/to/wmaker-wayland
 
