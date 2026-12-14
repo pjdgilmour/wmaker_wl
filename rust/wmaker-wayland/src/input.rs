@@ -77,6 +77,7 @@ fn direction_score(dx: i32, dy: i32, x: i32, y: i32) -> Option<i64> {
 }
 
 enum KeyAction {
+    Mark(String),
     Menu(Keysym),
     Global(Vec<Shortcut>),
 }
@@ -198,7 +199,14 @@ impl WindowMaker {
                             {
                                 return FilterResult::Forward;
                             }
-                            let action = if state.shell.menu.is_some() {
+                            let action = if state.mark_capture.is_some() {
+                                state.intercepted.insert(code);
+                                let label = key
+                                    .raw_syms()
+                                    .into_iter()
+                                    .find_map(|k| crate::marks::canonical(mods, k));
+                                return FilterResult::Intercept(label.map(KeyAction::Mark));
+                            } else if state.shell.menu.is_some() {
                                 // Editing shell prompts needs the actual typed symbol.
                                 KeyAction::Menu(key.modified_sym())
                             } else {
@@ -224,6 +232,7 @@ impl WindowMaker {
                     )
                     .flatten();
                 match action {
+                    Some(KeyAction::Mark(label)) => self.finish_mark(label, serial, time),
                     Some(KeyAction::Menu(sym)) => self.shell_key(sym, serial, time),
                     Some(KeyAction::Global(shortcuts)) => {
                         for key in shortcuts {
@@ -301,14 +310,30 @@ impl WindowMaker {
                     match target {
                         Some(crate::frame::Target::Frame(window, part)) => {
                             use crate::frame::Part;
-                            if button != 0x110 {
+                            if part == Part::Title && matches!(button, 0x110 | 0x112) {
+                                let mods = self.seat.get_keyboard().unwrap().modifier_state();
+                                if mods.shift && !mods.ctrl {
+                                    self.focus(Some(window.clone()), serial);
+                                    self.toggle_selection(&window);
+                                    return;
+                                }
+                            }
+                            if part == Part::Restore
+                                && button == 0x110
+                                && self.seat.get_keyboard().unwrap().modifier_state().shift
+                            {
+                                self.toggle_selection(&window);
+                                self.shell.captured = Some(button);
+                                return;
+                            }
+                            if button != 0x110 && !(button == 0x112 && part == Part::Title) {
                                 return;
                             }
                             if part != Part::Restore {
                                 self.focus(Some(window.clone()), serial);
                             }
                             if part == Part::Title
-                                && self.title_click(&window, serial, event.time_msec())
+                                && self.title_click(&window, button, serial, event.time_msec())
                             {
                                 return;
                             }
@@ -330,6 +355,7 @@ impl WindowMaker {
                                         };
                                         let rect = self.space.element_geometry(&window).unwrap();
                                         if let Part::Resize(edges) = part {
+                                            self.groups.clear();
                                             top.with_pending_state(|s| {
                                                 s.states.set(State::Resizing);
                                             });
@@ -339,6 +365,7 @@ impl WindowMaker {
                                             );
                                             pointer.set_grab(self, grab, serial, Focus::Clear);
                                         } else {
+                                            self.groups.begin_move(&window);
                                             let grab = crate::grabs::MoveSurfaceGrab {
                                                 start_data: start,
                                                 window,
@@ -490,6 +517,34 @@ impl WindowMaker {
                 .and_then(|s| crate::desktop::window_for(&self.space, &s))
         };
         let action = match shortcut {
+            ToggleOption(which) => {
+                if let Some(w) = focused() {
+                    self.toggle_window_option(&w, which);
+                }
+                return;
+            }
+            Select => {
+                if let Some(w) = focused() {
+                    self.toggle_selection(&w);
+                }
+                return;
+            }
+            WindowShortcut(slot) => return self.window_shortcut(slot, focused(), serial, time),
+            Mark(op) => return self.start_mark(op),
+            DockRaiseLower | ClipRaiseLower => {
+                self.toggle_tile_stack(shortcut == ClipRaiseLower);
+                return;
+            }
+            SwitchScreen => {
+                let pos = self.seat.get_pointer().unwrap().current_location();
+                if let Some(next) = crate::outputs::next_monitor(
+                    &self.outputs_layout().collect::<Vec<_>>(),
+                    pos.to_i32_floor(),
+                ) {
+                    self.pointer_motion(next.to_f64(), time);
+                }
+                return;
+            }
             RootMenu => Action::Applications,
             MenuEntry(i) => {
                 let Some(action) = self.preferences.menu_shortcuts.get(i) else {
@@ -500,7 +555,12 @@ impl WindowMaker {
             WindowList => Action::Windows,
             Run => Action::Run,
             Exit => Action::ConfirmExit,
-            Workspace(i) => Action::Workspace(i),
+            Workspace(i) => {
+                let Some(n) = self.workspace_number(i) else {
+                    return;
+                };
+                Action::Workspace(n)
+            }
             LastWorkspace => Action::Workspace(self.last_workspace),
             MoveLast => {
                 let Some(w) = focused() else { return };
@@ -568,18 +628,32 @@ impl WindowMaker {
             Center | Maximus | Resize(..) => {
                 if let Some(w) = focused() {
                     self.shortcut_geometry(&w, shortcut);
+                    crate::stacking::restack(&mut self.space);
                 }
                 return;
             }
-            Step(forward) | MoveStep(forward) => {
-                let Some(Action::Workspace(i)) = self.adjacent_workspace(forward) else {
+            Step(forward) => {
+                let Some(target) = self.relative_workspace(forward) else {
                     return;
                 };
-                if matches!(shortcut, MoveStep(_)) {
+                Action::Workspace(target)
+            }
+            MoveStep(forward) => {
+                let Some(w) = focused() else { return };
+                let Some(target) = self.move_relative_workspace(forward) else {
+                    return;
+                };
+                Action::Send(w, target)
+            }
+            Layer(forward) | MoveLayer(forward) => {
+                let Some(target) = self.workspace_layer(forward) else {
+                    return;
+                };
+                if matches!(shortcut, MoveLayer(_)) {
                     let Some(w) = focused() else { return };
-                    Action::Send(w, i)
+                    Action::Send(w, target)
                 } else {
-                    Action::Workspace(i)
+                    Action::Workspace(target)
                 }
             }
             FocusNext | FocusPrev => {
@@ -595,12 +669,23 @@ impl WindowMaker {
             _ => {
                 let Some(w) = focused() else { return };
                 match shortcut {
+                    Relaunch => {
+                        let Some(args) = self.relaunch_args(&w) else {
+                            return;
+                        };
+                        Action::Launch(args)
+                    }
                     WindowMenu => Action::WindowMenu(w),
                     Miniaturize => Action::Mini(w),
                     Maximize => Action::Maximize(w),
                     Close => Action::Close(w),
                     Shade => Action::Shade(w),
-                    MoveTo(i) => Action::Send(w, i),
+                    MoveTo(i) => {
+                        let Some(n) = self.workspace_number(i) else {
+                            return;
+                        };
+                        Action::Send(w, n)
+                    }
                     _ => unreachable!(),
                 }
             }
@@ -615,9 +700,14 @@ impl WindowMaker {
     }
 
     fn shortcut_stack(&mut self, window: &smithay::desktop::Window, action: Shortcut) {
-        let lower = action == Shortcut::Lower
-            || (action == Shortcut::RaiseLower
-                && self.space.elements().rev().find(|w| crate::frame::shown(w)) == Some(window));
+        let lower =
+            action == Shortcut::Lower
+                || (action == Shortcut::RaiseLower
+                    && !self.tile_above(window)
+                    && self.space.elements().rev().find(|w| {
+                        crate::frame::shown(w) && crate::stacking::same_level(w, window)
+                    }) == Some(window));
+        crate::stacking::move_in_level(window, lower);
         if lower {
             // Space keeps an ordered stack. Move only the entries that
             // used to be below this window to the top, then re-raise the
@@ -634,9 +724,14 @@ impl WindowMaker {
         } else {
             self.space.raise_element(window, false);
         }
+        crate::stacking::restack(&mut self.space);
     }
 
-    fn shortcut_geometry(&mut self, window: &smithay::desktop::Window, action: Shortcut) {
+    pub(crate) fn shortcut_geometry(
+        &mut self,
+        window: &smithay::desktop::Window,
+        action: Shortcut,
+    ) {
         let Some(top) = window.toplevel() else { return };
         if crate::handlers::xdg_shell::expanded(top) {
             return;
@@ -793,6 +888,7 @@ impl WindowMaker {
         let pointer = self.seat.get_pointer().unwrap();
 
         if self.preferences.sloppy_focus
+            && !self.groups.selecting()
             && !self.classic
             && self.shell.menu.is_none()
             && !pointer.is_grabbed()
@@ -814,7 +910,10 @@ impl WindowMaker {
                 }
             }
         }
-        let under = if self.shell.menu.is_some() {
+        let under = if self.groups.selecting() {
+            self.needs_redraw = true;
+            None
+        } else if self.shell.menu.is_some() {
             self.menu_motion(pos.to_i32_floor(), serial, time);
             None
         } else {

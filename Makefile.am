@@ -59,7 +59,7 @@ EXTRA_DIST = TODO BUGS BUGFORM FAQ INSTALL \
 	script/replace-generated-content.sh
 
 # Sources for the shared geometry library and the optional Wayland executable.
-EXTRA_DIST += Makefile.wayland test/rust-abi.py test/wayland-convertfonts.py test/wayland-session.py test/wayland-desktop.py test/wayland-defaults.py test/wayland-iconset.py test/wayland-style.py test/wayland-wmconfig.py test/wayland-outputs.py test/wayland-hidpi.py test/wayland-selection.py rust/MAP.md rust/HANDOFF.md rust/research/backend.md rust/research/defaults.md rust/research/icons.md \
+EXTRA_DIST += Makefile.wayland test/wayland-rootmenu.py test/rust-abi.py test/wayland-convertfonts.py test/wayland-session.py test/wayland-desktop.py test/wayland-defaults.py test/wayland-iconset.py test/wayland-style.py test/wayland-wmconfig.py test/wayland-outputs.py test/wayland-hidpi.py test/wayland-selection.py rust/MAP.md rust/HANDOFF.md rust/research/backend.md rust/research/defaults.md rust/research/icons.md \
     test/wayland-smoke.py rust/geometry-rs/Cargo.toml rust/geometry-rs/Cargo.lock \
     migration/reference/geometry.c migration/reference/inputs.jsonl \
     rust/geometry-rs/rust-anything.json rust/geometry-rs/cases.jsonl \

@@ -356,7 +356,7 @@ Wayland, Pixman and xkbcommon development libraries.
 The optional command after -- receives the new WAYLAND_DISPLAY. The compositor also
 prints its socket name for launching additional clients from another terminal.
 Click to focus, use Alt+Tab to cycle windows and Alt+1 through Alt+0 to switch
-between ten workspaces. Ctrl+Alt+Backspace exits the compositor. Native
+within the current group of ten workspaces. Ctrl+Alt+Backspace exits the compositor. Native
 xdg-shell windows can request a move, resize, maximize or fullscreen.
 Keyboard focus controls access to both the clipboard and the separate
 primary selection used by clients for middle-click paste.
@@ -386,6 +386,9 @@ Right-click the background or press F12 for the application menu. The shell
 uses the title and order of supported WMRootMenu entries. Point at a row
 with an arrow or press Right to open its submenu. Left or Escape goes back.
 WMRootMenu also supplies shortcuts attached to menu commands.
+Only use trusted menus. Opening an OPEN_MENU or OPEN_PLMENU pipe runs its
+command as your user. A single | caches the generated menu until reload.
+A double || runs the command again each time the submenu opens.
 
 Double-click the Dock logo to open preferences or the next tile to launch
 a terminal. SingleClickLaunch enables one-click launching. Select Run from the application menu to enter a command. On the Clip, the upper-right arrow
@@ -397,7 +400,10 @@ add a command, move the Dock or remove an unlocked launcher. These edits
 update WMState.
 
 Right-click a native title bar or use Ctrl+Escape for the window menu.
-Choose Move to… to send the window to another workspace. With multiple
+Choose Move To to send the window to another workspace. Shift-click a
+title to select windows together. Assign a group with Options > Set Shortcut
+after binding the corresponding shortcut in WPrefs. Selected windows follow
+workspace changes. Options also controls stacking and omnipresence. With multiple
 outputs, Next monitor moves the window across
 screens. The Dock, Clip and miniatures stay on the leftmost screen. Alt+M
 miniaturizes. Close and Maximize have no default key. Double-click a native
@@ -419,16 +425,18 @@ detected automatically when no menu or pointer grab is active.
                  SnapToTopMaximizesFullscreen.
   WMWindowAttributes   Match the Wayland app ID or Dock name for Icon,
                  StartWorkspace, StartMiniaturized, DontSaveSession and
-                 SkipWindowList.
-  WMState        Dock side and launch commands, names for ten workspaces.
-  WMRootMenu     Inline or external plist menus, static OPEN_MENU files and
-                 nested EXEC and SHEXEC items without prompts. Locale-specific
+                 SkipWindowList, KeepOnTop, KeepOnBottom and Omnipresent.
+  WMState        Dock side and launch commands, names for up to 100 workspaces.
+  WMRootMenu     Property lists and traditional MENU/END files, includes,
+                 macros, directories, pipes and nested EXEC and SHEXEC entries.
+                 Commands can request arguments with %a, use the current
+                 workspace with %W and read PRIMARY text with %s. Locale-specific
                  files such as plmenu.pt_BR and plmenu.pt take precedence.
 
 The shell uses the bundled Window Maker TIFF and XPM icons. Set WMAKER_TERMINAL to
 a command with optional quoted arguments to override the terminal tile and
 the Terminal menu item. The default search order is weston-terminal, foot,
-alacritty, kitty, ptyxis and kgx. Legacy pipe menus, dockapps and the full
+alacritty, kitty, ptyxis and kgx. Dockapps and the full
 WPrefs remain in the classic desktop. X11-only programs require an X server.
 Both desktops share the icon grid, snap geometry, resistance, two-colour
 gradients, alpha blending, orthogonal image transforms, nearest-neighbour
@@ -493,7 +501,8 @@ Double-click a texture to apply it to that region. New and Edit open the
 texture panel. To change text colors, drag a swatch onto the main color
 well. The Options tab controls menu style and window title alignment.
 
-The keyboard panel lists 95 actions, 61 implemented in the compositor.
+The keyboard panel lists 95 actions, 88 with native handlers. Launch uses a known
+Dock, XDG, terminal or preferences launcher when available.
 Select an action and click Capture for a free key
 combination or click the shortcut field to type one, for example Control+Shift+F7. Clear
 disables an action. The host or the compositor can intercept existing

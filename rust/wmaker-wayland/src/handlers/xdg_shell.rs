@@ -134,6 +134,7 @@ impl XdgShellHandler for WindowMaker {
             }
             let initial_window_location = self.space.element_location(&window).unwrap();
 
+            self.groups.begin_move(&window);
             let grab = MoveSurfaceGrab {
                 start_data,
                 window,
@@ -173,6 +174,7 @@ impl XdgShellHandler for WindowMaker {
 
             surface.send_pending_configure();
 
+            self.groups.clear();
             let grab = ResizeSurfaceGrab::start(
                 start_data,
                 window,
@@ -347,6 +349,7 @@ impl WindowMaker {
                     space.map_element(window, area.loc, false);
                 }
             }
+            crate::stacking::restack(space);
         }
     }
 
@@ -441,9 +444,13 @@ impl WindowMaker {
                 None
             }
         });
+        if flag == xdg_toplevel::State::Fullscreen && !self.classic {
+            crate::stacking::fullscreen(&window, enable);
+        }
         if let Some(loc) = location {
             space.map_element(window, loc, false);
         }
+        crate::stacking::restack(space);
         surface.send_configure();
     }
 

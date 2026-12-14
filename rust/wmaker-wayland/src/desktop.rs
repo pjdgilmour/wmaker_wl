@@ -10,6 +10,7 @@ use smithay::{
 };
 
 use crate::WindowMaker;
+use wmaker_wayland::session::MAX_WORKSPACES;
 
 type Rect = Rectangle<i32, Logical>;
 
@@ -127,6 +128,10 @@ pub fn app_id(window: &Window) -> String {
 #[derive(Default)]
 struct LastFocus(Cell<Option<std::time::Instant>>);
 
+pub fn last_focus(w: &Window) -> Option<std::time::Instant> {
+    w.user_data().get::<LastFocus>().and_then(|t| t.0.get())
+}
+
 pub fn mapped(window: &Window) -> bool {
     window
         .user_data()
@@ -141,14 +146,144 @@ pub fn window_for(space: &Space<Window>, surface: &WlSurface) -> Option<Window> 
         .cloned()
 }
 
+// src/event.c groups the ten numbered shortcuts into rows. The next
+// row can be incomplete: changing to it creates the missing workspaces,
+// while sending a window only accepts an already existing destination.
+struct Workspaces {
+    current: usize,
+    count: usize,
+    advance: bool,
+    cycle: bool,
+}
+
+impl Workspaces {
+    fn layer(&self, forward: bool) -> Option<usize> {
+        if forward {
+            let row = self.current / 10 + 1;
+            (row * 10 < self.count).then_some(self.current + 10)
+        } else {
+            self.current.checked_sub(10)
+        }
+    }
+
+    fn number(&self, slot: usize) -> Option<usize> {
+        if slot >= 10 {
+            return None;
+        }
+        let target = self.current / 10 * 10 + slot;
+        (self.advance || target < self.count).then_some(target)
+    }
+
+    fn relative(&self, forward: bool) -> Option<usize> {
+        if !forward {
+            self.current
+                .checked_sub(1)
+                .or_else(|| self.cycle.then_some(self.count - 1))
+        } else if self.current + 1 < self.count || self.advance {
+            Some((self.current + 1).min(MAX_WORKSPACES - 1))
+        } else {
+            self.cycle.then_some(0)
+        }
+    }
+}
+
 impl WindowMaker {
+    fn workspaces(&self) -> Workspaces {
+        Workspaces {
+            current: self.workspace,
+            count: self.inactive.len(),
+            advance: self.preferences.advance_workspace,
+            cycle: self.preferences.cycle_workspaces,
+        }
+    }
+
+    pub fn workspace_layer(&self, forward: bool) -> Option<usize> {
+        self.workspaces().layer(forward)
+    }
+
+    pub fn workspace_number(&self, slot: usize) -> Option<usize> {
+        self.workspaces().number(slot)
+    }
+
+    pub fn relative_workspace(&self, forward: bool) -> Option<usize> {
+        self.workspaces().relative(forward)
+    }
+
+    pub fn move_relative_workspace(&mut self, forward: bool) -> Option<usize> {
+        let target = self.relative_workspace(forward)?;
+        if target >= self.inactive.len() {
+            // src/window.c wWindowChangeWorkspaceRelative passes the
+            // destination index as the count to wWorkspaceMake.
+            for _ in 0..target {
+                if !self.new_workspace() {
+                    break;
+                }
+            }
+        }
+        Some(target)
+    }
+
+    pub fn new_workspace(&mut self) -> bool {
+        if self.inactive.len() >= MAX_WORKSPACES {
+            return false;
+        }
+        self.inactive.push(Space::default());
+        self.preferences
+            .workspace_names
+            .push(format!("Workspace {}", self.inactive.len()));
+        self.needs_redraw = true;
+        true
+    }
+
+    pub fn delete_last_workspace(&mut self, serial: Serial, time: u32) -> bool {
+        let last = self.inactive.len() - 1;
+        if last == 0 {
+            return false;
+        }
+        let space = if last == self.workspace {
+            &self.space
+        } else {
+            &self.inactive[last]
+        };
+        if space
+            .elements()
+            .any(|w| mapped(w) && !crate::stacking::omnipresent(w))
+        {
+            return false;
+        }
+        if last == self.workspace {
+            self.switch_workspace(last - 1, serial, time);
+        }
+        self.shell.tile_stack.forget_clip(last);
+        self.inactive.pop();
+        self.preferences.workspace_names.pop();
+        if self.last_workspace == last {
+            self.last_workspace = 0;
+        }
+        self.needs_redraw = true;
+        true
+    }
+
+    // Keep runtime workspaces and their windows when reloading WPrefs.
+    pub fn sync_workspace_names(&self, names: &mut Vec<String>) {
+        if names.len() < self.inactive.len() {
+            names.extend_from_slice(&self.preferences.workspace_names[names.len()..]);
+        } else {
+            names.truncate(self.inactive.len());
+        }
+    }
+
     pub fn send_to_workspace(&mut self, window: &Window, target: usize, serial: Serial) {
-        if target == self.workspace || target >= self.inactive.len() {
+        if target == self.workspace
+            || target >= self.inactive.len()
+            || crate::stacking::omnipresent(window)
+        {
             return;
         }
         let Some(loc) = self.space.element_location(window) else {
             return;
         };
+        self.groups.deselect(window);
         self.space.unmap_elem(window);
         if self.release_icon(window, &self.space) {
             self.place_icon(window, &self.inactive[target], self.output_rect());
@@ -156,11 +291,13 @@ impl WindowMaker {
         window.set_activated(false);
         window.toplevel().unwrap().send_pending_configure();
         self.inactive[target].map_element(window.clone(), loc, false);
+        crate::stacking::restack(&mut self.inactive[target]);
         self.focus_top(serial);
     }
 
     pub fn remove_toplevel(&mut self, surface: &WlSurface) {
         if let Some(window) = window_for(&self.space, surface) {
+            self.groups.remove(&window);
             self.space.unmap_elem(&window);
             self.release_icon(&window, &self.space);
             self.focus_top(SERIAL_COUNTER.next_serial());
@@ -168,6 +305,7 @@ impl WindowMaker {
         }
         for i in 0..self.inactive.len() {
             if let Some(window) = window_for(&self.inactive[i], surface) {
+                self.groups.remove(&window);
                 self.inactive[i].unmap_elem(&window);
                 self.release_icon(&window, &self.inactive[i]);
                 break;
@@ -185,6 +323,10 @@ impl WindowMaker {
             .replace(buffered);
         if buffered == previously {
             return;
+        }
+        if !buffered {
+            self.groups.remove(window);
+            crate::marks::set_label(window, None);
         }
         if !visible {
             if !buffered {
@@ -209,6 +351,10 @@ impl WindowMaker {
         } else {
             self.saved_window(window)
         };
+        if let Some(s) = &saved {
+            self.groups.restore(window, s.shortcut_mask);
+            crate::marks::set_label(window, s.mark.clone());
+        }
         if self.space.outputs().next().is_some() {
             let expanded = crate::handlers::xdg_shell::expanded(window.toplevel().unwrap());
             let output = if expanded {
@@ -296,6 +442,7 @@ impl WindowMaker {
             } else {
                 restore.map_or(location, |r| r.loc)
             };
+            crate::stacking::move_in_level(window, false);
             self.space.map_element(window.clone(), location, true);
             if let (Some(state), Some(bounds)) = (&saved, restore) {
                 if state.maximized{
@@ -312,6 +459,8 @@ impl WindowMaker {
         }
         if !self.classic {
             let id = app_id(window);
+            crate::stacking::initialize(&self.space, window, &self.preferences.icons, &id);
+            crate::stacking::restack(&mut self.space);
             let target = saved.as_ref().map(|s| s.workspace).or_else(|| {
                 self.preferences
                     .icons
@@ -324,7 +473,9 @@ impl WindowMaker {
             if mini {
                 self.miniaturize(window, serial);
             }
-            if let Some(i) = target.filter(|&i| i != self.workspace) {
+            if let Some(i) =
+                target.filter(|&i| i != self.workspace && !crate::stacking::omnipresent(window))
+            {
                 self.send_to_workspace(window, i, serial);
                 return;
             }
@@ -352,7 +503,9 @@ impl WindowMaker {
                 .0
                 .set(Some(std::time::Instant::now()));
             self.release_icon(w, &self.space);
+            crate::stacking::move_in_level(w, false);
             self.space.raise_element(w, true);
+            crate::stacking::restack(&mut self.space);
         } else {
             for w in self.space.elements() {
                 w.set_activated(false);
@@ -414,8 +567,7 @@ impl WindowMaker {
             }
         }
         if prefs.cycle_all_workspaces {
-            candidates
-                .sort_by_key(|(_, w)| w.user_data().get::<LastFocus>().and_then(|t| t.0.get()));
+            candidates.sort_by_key(|(_, w)| last_focus(w));
         }
         let selected = if forward {
             candidates.into_iter().next()
@@ -443,14 +595,24 @@ impl WindowMaker {
         time: u32,
     ) {
         self.shell.menu = None;
-        if target == self.workspace {
+        if target == self.workspace || target >= MAX_WORKSPACES {
             return;
+        }
+        while target >= self.inactive.len() {
+            self.new_workspace();
         }
         let outputs: Vec<_> = self
             .space
             .outputs()
             .map(|o| (o.clone(), self.space.output_geometry(o).unwrap().loc))
             .collect();
+        let focus = focus.or_else(|| {
+            let surface = self.seat.get_keyboard()?.current_focus()?;
+            window_for(&self.space, &surface).filter(|w| {
+                (crate::stacking::omnipresent(w) || self.groups.selected(w))
+                    && crate::frame::shown(w)
+            })
+        });
         self.focus(None, serial);
         for (output, _) in &outputs {
             self.space.unmap_output(output);
@@ -463,7 +625,19 @@ impl WindowMaker {
         for (output, loc) in outputs {
             self.space.map_output(&output, loc);
         }
+        self.carry_selection();
+        crate::stacking::restack(&mut self.space);
         self.space.refresh();
+        let focus = focus.or_else(|| {
+            self.space
+                .elements()
+                .rev()
+                .find(|w| {
+                    crate::frame::shown(w)
+                        && (!crate::stacking::omnipresent(w) || self.groups.selected(w))
+                })
+                .cloned()
+        });
         if focus.is_some() {
             self.focus(focus, serial);
         } else {
@@ -488,6 +662,50 @@ impl WindowMaker {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn workspace_layers_preserve_columns_and_allow_a_partial_last_row() {
+        let mut ws = Workspaces {
+            current: 8,
+            count: 11,
+            advance: false,
+            cycle: false,
+        };
+        assert_eq!(ws.layer(true), Some(18));
+        assert_eq!(ws.layer(false), None);
+        ws.current = 10;
+        assert_eq!(ws.layer(true), None);
+        assert_eq!(ws.layer(false), Some(0));
+        assert_eq!(ws.number(0), Some(10));
+        assert_eq!(ws.number(1), None);
+        ws.advance = true;
+        assert_eq!(ws.number(9), Some(19));
+        assert_eq!(ws.number(10), None);
+    }
+
+    #[test]
+    fn workspace_advance_takes_precedence_over_wrapping_only_when_forward() {
+        let mut ws = Workspaces {
+            current: 0,
+            count: 1,
+            advance: false,
+            cycle: false,
+        };
+        assert_eq!(ws.relative(false), None);
+        assert_eq!(ws.relative(true), None);
+        ws.count = 5;
+        ws.cycle = true;
+        assert_eq!(ws.relative(false), Some(4));
+        ws.current = 4;
+        assert_eq!(ws.relative(true), Some(0));
+        ws.advance = true;
+        assert_eq!(ws.relative(true), Some(5));
+        ws.current = 99;
+        ws.count = 100;
+        assert_eq!(ws.relative(true), Some(99));
+        assert_eq!(ws.layer(true), None);
+        assert_eq!(ws.layer(false), Some(89));
+    }
+
     #[test]
     fn centres_first_window_and_avoids_occupied_space() {
         let screen = Rect::new((0, 0).into(), (1200, 800).into());

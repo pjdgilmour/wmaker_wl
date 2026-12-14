@@ -948,6 +948,24 @@ mod tests {
         }
         assert!(names.len() >= 130);
         assert_eq!(shortcuts::BINDINGS.len(), 95);
+        let mouse = include_str!("../../../../WPrefs.app/MouseSettings.c");
+        for (table, indices) in [("button_actions", 2..7), ("wheel_actions", 7..9)] {
+            let marker = format!("{table}[] = {{");
+            let expected: Vec<_> = mouse
+                .split_once(&marker)
+                .unwrap()
+                .1
+                .split_once("};")
+                .unwrap()
+                .0
+                .lines()
+                .filter_map(|line| line.split('"').nth(1))
+                .collect();
+            assert!(!expected.is_empty());
+            for field in &pages[12].fields[indices] {
+                assert_eq!(field.choices, expected);
+            }
+        }
     }
     #[test]
     fn expert_distances_and_scrolling() {

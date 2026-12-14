@@ -1,8 +1,12 @@
 mod corners;
 mod desktop;
 mod frame;
+mod groups;
 mod handlers;
+mod marks;
+mod menu_command;
 mod raise;
+mod rootmenu;
 pub use wmaker_wayland::plist;
 mod restore;
 mod shell;
@@ -14,6 +18,7 @@ mod input;
 mod outputs;
 mod preferences;
 mod software;
+mod stacking;
 mod state;
 #[cfg(feature = "nested")]
 mod winit;
@@ -145,6 +150,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     if !classic {
+        data.state.load_root_menu();
         preferences::watch(&mut event_loop)?;
         data.state.resume_session(restore, auto_launch);
     }
@@ -192,6 +198,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let _ = data.display_handle.flush_clients();
         data.state.shell.reap();
+        data.state.poll_menu();
         data.state.hot_corner_tick();
         data.state.raise_tick();
         if let Some(Ok(Some(status))) = child.as_mut().map(|p| p.try_wait()) {

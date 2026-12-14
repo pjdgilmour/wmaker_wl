@@ -4,6 +4,10 @@ CARGO ?= cargo
 FEATURES ?= drm
 TARGET_DIR ?= wayland-target
 MANIFEST = rust/wmaker-wayland/Cargo.toml
+WMDATADIR = $(DESTDIR)$(PREFIX)/share/WindowMaker
+# Use the templates even when the X11 build has generated local copies.
+TEXT_MENU_TEMPLATES = $(wildcard WindowMaker/menu*.in WindowMaker/plmenu*.in WindowMaker/appearance.menu*.in) WindowMaker/wmmacros.in
+TEXT_MENUS = $(filter-out $(TEXT_MENU_TEMPLATES) $(TEXT_MENU_TEMPLATES:.in=),$(wildcard WindowMaker/menu.?? WindowMaker/menu.zh_?? WindowMaker/plmenu.?? WindowMaker/plmenu.zh_?? WindowMaker/background.menu*))
 PROGRAMS = wmaker-wayland wprefs-wayland wmsetbg-wayland wmiv-wayland wdread wdwrite geticonset seticons getstyle-wayland setstyle-wayland wmmenugen-wayland convertfonts
 CARGO_FLAGS = --locked --manifest-path $(MANIFEST) --target-dir "$(TARGET_DIR)" --no-default-features $(if $(FEATURES),--features "$(FEATURES)")
 .PHONY: all check install
@@ -19,6 +23,17 @@ install: all
 	@for program in $(PROGRAMS); do \
 		install -m 755 "$(TARGET_DIR)/release/$$program" "$(DESTDIR)$(PREFIX)/bin/$$program" || exit 1; \
 	done
+	install -d "$(WMDATADIR)" "$(WMDATADIR)/IconSets"
+	install -m 644 $(TEXT_MENUS) "$(WMDATADIR)"
+	@for file in $(TEXT_MENU_TEMPLATES); do \
+		name=$${file##*/}; \
+		install -m 644 "$$file" "$(WMDATADIR)/$${name%.in}" || exit 1; \
+	done
+	install -Dm644 -t "$(WMDATADIR)/Styles" WindowMaker/Styles/*.style
+	install -Dm644 -t "$(WMDATADIR)/Themes" WindowMaker/Themes/*.style
+	install -Dm644 -t "$(WMDATADIR)/Backgrounds" WindowMaker/Backgrounds/BlueImage.jpeg
+	sed 's/#extension#/tiff/g' WindowMaker/Defaults/WMWindowAttributes.in > "$(WMDATADIR)/IconSets/Default.iconset"
+	chmod 644 "$(WMDATADIR)/IconSets/Default.iconset"
 ifneq ($(findstring drm,$(FEATURES)),)
 	install -Dm644 WindowMaker/wmaker-wayland.desktop "$(DESTDIR)$(PREFIX)/share/wayland-sessions/wmaker-wayland.desktop"
 endif

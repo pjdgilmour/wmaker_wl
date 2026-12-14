@@ -44,6 +44,7 @@ pub struct Theme {
     pub textures: crate::plist::Value,
     pub border: Rgb,
     pub focused_border: Rgb,
+    pub selected_border: Rgb,
     pub owner: Rgb,
     pub owner_text: Rgb,
     pub active: Rgb,
@@ -191,7 +192,12 @@ pub enum Target {
 impl WindowMaker {
     pub fn target(&self, pos: Point<f64, Logical>) -> Option<Target> {
         use smithay::desktop::WindowSurfaceType;
+        let point = pos.to_i32_floor();
+        let tile = self.tile_at(point);
         for window in self.space.elements().rev().filter(|w| mapped(w)) {
+            if tile.is_some_and(|t| t.above(window)) {
+                return None;
+            }
             if let Some(loc) = mini(window) {
                 if !self.preferences.disable_miniwindows
                     && tile_rect(loc, self.preferences.icon_size)
@@ -338,6 +344,8 @@ struct Appearance {
     offset: i32,
     visible: i32,
     active: bool,
+    selected: bool,
+    icon_phase: Option<i32>,
     owner: bool,
     title: String,
     miniature: bool,
@@ -419,7 +427,9 @@ impl Theme {
         )
     }
     fn edge(&self, a: &Appearance) -> Rgb {
-        if a.active {
+        if a.selected {
+            self.selected_border
+        } else if a.active {
             self.focused_border
         } else {
             self.border
@@ -519,6 +529,21 @@ fn draw_grip(grip: &mut Strip, a: &Appearance, theme: &Theme) {
     }
 }
 
+// src/screen.c icon_select_gc: LineDoubleDash, white and black, four
+// pixels per dash, following one continuous path around the rectangle.
+fn selected_icon(tile: &mut Strip, width: i32, phase: i32) {
+    let side = width - 1;
+    for i in 0..side {
+        for (edge, (x, y)) in [(i, 0), (side, i), (side - i, side), (0, side - i)]
+            .into_iter()
+            .enumerate()
+        {
+            let offset = phase + edge as i32 * side + i;
+            tile.rect(x, y, 1, 1, if offset % 8 < 4 { [255; 3] } else { [0; 3] });
+        }
+    }
+}
+
 impl Bars {
     fn draw(a: Appearance, prefs: &crate::preferences::Preferences, density: i32) -> Self {
         let theme = &prefs.frame;
@@ -548,6 +573,9 @@ impl Bars {
             if let Some(font) = &style.font {
                 tile.label_px(font, &a.title, (2, 1), w - 4, style.color, true, style.px);
             }
+            if let Some(phase) = a.icon_phase {
+                selected_icon(&mut tile, w, phase);
+            }
             tile.horizontal_slice(a.offset, a.visible)
         } else {
             let mut top = Strip::scaled(a.visible, TOP, a.offset, edge, density);
@@ -573,6 +601,42 @@ smithay::backend::renderer::element::render_elements! {
     Bar=MemoryRenderBufferRenderElement<R>,
 }
 
+fn outline<R: ImportAll + ImportMem>(
+    renderer: &mut R,
+    result: &mut Vec<FrameElement<R>>,
+    rect: Rect,
+    scale: f64,
+    color: Rgb,
+    thickness: i32,
+) -> Result<(), R::Error>
+where
+    R::TextureId: Send + Clone + 'static,
+{
+    let edge = Strip::new(1, 1, 0, color).buffer();
+    let pos = rect.loc;
+    let (w, h) = (rect.size.w, rect.size.h);
+    for (x, y, width, height) in [
+        (0, 0, w, thickness),
+        (0, h - thickness, w, thickness),
+        (0, 0, thickness, h),
+        (w - thickness, 0, thickness, h),
+    ] {
+        result.push(
+            MemoryRenderBufferRenderElement::from_buffer(
+                renderer,
+                (f64::from(pos.x + x) * scale, f64::from(pos.y + y) * scale),
+                &edge,
+                None,
+                Some(Rect::from_size((1, 1).into()).to_f64()),
+                Some((width, height).into()),
+                Kind::Unspecified,
+            )?
+            .into(),
+        );
+    }
+    Ok(())
+}
+
 pub fn elements<R: ImportAll + ImportMem>(
     state: &WindowMaker,
     renderer: &mut R,
@@ -584,29 +648,19 @@ where
     let scale = state.preferences.scale;
     let mut result = Vec::new();
     state.render_menu(renderer, output, &mut result)?;
-    if let Some(rect) = state.snap_preview {
-        let edge = Strip::new(1, 1, 0, [255; 3]).buffer();
-        let pos = rect.loc - output.loc;
-        let (w, h) = (rect.size.w, rect.size.h);
-        for (x, y, width, height) in [
-            (0, 0, w, 2),
-            (0, h - 2, w, 2),
-            (0, 0, 2, h),
-            (w - 2, 0, 2, h),
-        ] {
-            result.push(
-                MemoryRenderBufferRenderElement::from_buffer(
-                    renderer,
-                    (f64::from(pos.x + x) * scale, f64::from(pos.y + y) * scale),
-                    &edge,
-                    None,
-                    Some(Rect::from_size((1, 1).into()).to_f64()),
-                    Some((width, height).into()),
-                    Kind::Unspecified,
-                )?
-                .into(),
-            );
-        }
+    if let Some(mut rect) = state
+        .seat
+        .get_pointer()
+        .and_then(|p| state.groups.rectangle(p.current_location().to_i32_floor()))
+    {
+        rect.loc -= output.loc;
+        rect.size.w += 1;
+        rect.size.h += 1;
+        outline(renderer, &mut result, rect, scale, [255; 3], 1)?;
+    }
+    if let Some(mut rect) = state.snap_preview {
+        rect.loc -= output.loc;
+        outline(renderer, &mut result, rect, scale, [255; 3], 2)?;
     }
     let owner = state.space.elements().find_map(|w| {
         let top = w.toplevel()?;
@@ -616,7 +670,11 @@ where
             None
         }
     });
+    let mut tiles = state.tile_positions().peekable();
     for window in state.space.elements().rev().filter(|w| mapped(w)) {
+        while let Some(tile) = tiles.next_if(|t| t.above(window)) {
+            state.render_tiles(tile.clip(), renderer, output, &mut result)?;
+        }
         let client = state.space.element_geometry(window).unwrap();
         let top = window.toplevel().unwrap();
         let miniature = mini(window);
@@ -633,6 +691,20 @@ where
                 1.0,
             ));
             if !decorated(top) {
+                if state.groups.border_selected(window) {
+                    let mut rect = client;
+                    rect.loc -= output.loc + Pos::from((BORDER, BORDER));
+                    rect.size.w += 2 * BORDER;
+                    rect.size.h += 2 * BORDER;
+                    outline(
+                        renderer,
+                        &mut result,
+                        rect,
+                        scale,
+                        state.preferences.frame.selected_border,
+                        BORDER,
+                    )?;
+                }
                 continue;
             }
         }
@@ -663,6 +735,8 @@ where
             visible: clip.size.w,
             owner: owner.as_ref() == Some(top.wl_surface()),
             active: top.current_state().states.contains(State::Activated),
+            selected: state.groups.border_selected(window),
+            icon_phase: miniature.and_then(|_| state.groups.icon_phase(window)),
             miniature: miniature.is_some(),
             pressed: state
                 .pressed_frame
@@ -724,7 +798,9 @@ where
             }
         }
     }
-    state.render_tiles(renderer, output, &mut result)?;
+    for tile in tiles {
+        state.render_tiles(tile.clip(), renderer, output, &mut result)?;
+    }
     let pixels = output.size.to_physical_precise_round(scale);
     if let Some(bg) = state
         .preferences
@@ -828,6 +904,8 @@ mod tests {
             visible: 441,
             offset: 0,
             active: true,
+            selected: false,
+            icon_phase: None,
             owner: false,
             title: String::new(),
             miniature: false,
@@ -838,6 +916,7 @@ mod tests {
             textures: crate::plist::Value::Empty,
             border: [0; 3],
             focused_border: [0; 3],
+            selected_border: [255; 3],
             owner: [102; 3],
             owner_text: [255; 3],
             active: [0; 3],
@@ -850,6 +929,33 @@ mod tests {
             justify: 0,
         };
         (appearance, theme)
+    }
+
+    #[test]
+    fn miniature_dashes_continue_across_corners_and_leave_contents_unchanged() {
+        let mut tile = Strip::scaled(8, 8, 0, [90; 3], 2);
+        selected_icon(&mut tile, 8, 0);
+        assert_eq!(tile.rgb(3, 0), Some([255; 3]));
+        assert_eq!(tile.rgb(4, 0), Some([0; 3]));
+        assert_eq!(tile.rgb(7, 0), Some([0; 3]));
+        assert_eq!(tile.rgb(7, 1), Some([255; 3]));
+        assert_eq!(tile.rgb(3, 4), Some([90; 3]));
+        selected_icon(&mut tile, 8, 7);
+        assert_eq!(tile.rgb(4, 0), Some([255; 3]));
+    }
+
+    #[test]
+    fn selection_overrides_both_active_and_inactive_border_colors() {
+        let (mut a, mut theme) = fixture();
+        theme.focused_border = [20; 3];
+        theme.selected_border = [42; 3];
+        for active in [true, false] {
+            a.active = active;
+            a.selected = true;
+            assert_eq!(theme.edge(&a), [42; 3]);
+            a.selected = false;
+            assert_eq!(theme.edge(&a), if active { [20; 3] } else { [0; 3] });
+        }
     }
 
     fn pixels(a: &Appearance, style: &Theme, density: i32) -> Vec<u32> {

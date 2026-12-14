@@ -68,6 +68,13 @@ impl WindowMaker {
     }
 
     pub(crate) fn raise_tick(&mut self) {
+        let now = Instant::now();
+        self.needs_redraw |= self.groups.finish_flash(now);
+        self.needs_redraw |= self
+            .groups
+            .tick_icons(now, self.preferences.disable_blinking, |w| {
+                !self.preferences.disable_miniwindows && !shown(w)
+            });
         let candidate = self.raise_candidate();
         if let Some(window) = update(
             &mut self.pending_raise,
@@ -77,7 +84,9 @@ impl WindowMaker {
         ) {
             // Sloppy focus already delivered keyboard activation. Stacking
             // should not change focus, unshade, or restore a miniature.
+            crate::stacking::move_in_level(&window, false);
             self.space.raise_element(&window, false);
+            crate::stacking::restack(&mut self.space);
             self.needs_redraw = true;
         }
     }

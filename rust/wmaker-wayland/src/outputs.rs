@@ -7,6 +7,16 @@ use smithay::{
 };
 type Rect = Rectangle<i32, Logical>;
 
+// src/event.c warpPointerToNextMonitor uses the center of the next
+// head in enumeration order, wrapping at the end of the list.
+pub fn next_monitor(outputs: &[Rect], pos: Point<i32, Logical>) -> Option<Point<i32, Logical>> {
+    if outputs.len() < 2 {
+        return None;
+    }
+    let i = outputs.iter().position(|r| r.contains(pos)).unwrap_or(0);
+    let r = outputs[(i + 1) % outputs.len()];
+    Some((r.loc.x + r.size.w / 2, r.loc.y + r.size.h / 2).into())
+}
 fn at_x(outputs: impl Iterator<Item = Rect>, x: i32) -> Rect {
     // Choose by horizontal distance so the pointer can cross to a shorter screen.
     outputs
@@ -150,6 +160,7 @@ impl WindowMaker {
                     space.map_element(window, moved.loc, false);
                 }
             }
+            crate::stacking::restack(space);
         }
         let pos = self.seat.get_pointer().unwrap().current_location();
         self.pointer_motion(
@@ -217,6 +228,7 @@ impl WindowMaker {
                 top.send_pending_configure();
             }
             self.space.map_element(window, moved.loc, true);
+            crate::stacking::restack(&mut self.space);
         }
         self.needs_redraw = true;
     }
@@ -225,6 +237,26 @@ impl WindowMaker {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn screen_switch_wraps_and_rounds_down_at_the_center() {
+        let screens = [
+            Rect::new((-81, 0).into(), (81, 53).into()),
+            Rect::new((0, 0).into(), (121, 99).into()),
+        ];
+        assert_eq!(
+            next_monitor(&screens, (-1, 2).into()),
+            Some((60, 49).into())
+        );
+        assert_eq!(
+            next_monitor(&screens, (0, 2).into()),
+            Some((-41, 26).into())
+        );
+        assert_eq!(
+            next_monitor(&screens, (0, 120).into()),
+            Some((60, 49).into())
+        );
+        assert!(next_monitor(&screens[..1], (0, 0).into()).is_none());
+    }
     fn screens() -> [Rect; 2] {
         [
             Rect::from_size((1280, 720).into()),

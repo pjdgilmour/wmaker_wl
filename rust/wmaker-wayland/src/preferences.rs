@@ -20,6 +20,7 @@ pub struct MenuTheme {
     pub back: [u8; 3],
     pub highlight: [u8; 3],
     pub selected: [u8; 3],
+    pub disabled: [u8; 3],
 }
 
 pub struct Preferences {
@@ -38,6 +39,7 @@ pub struct Preferences {
     pub desktop_mouse: bool,
     pub single_click: bool,
     pub disable_miniwindows: bool,
+    pub disable_blinking: bool,
     pub circulate_raise: bool,
     pub cycle_all_workspaces: bool,
     pub cycle_active_head_only: bool,
@@ -56,6 +58,7 @@ pub struct Preferences {
     pub save_on_exit: bool,
     pub auto_focus: bool,
     pub cycle_workspaces: bool,
+    pub advance_workspace: bool,
     pub icon_size: i32,
     pub snapping: Option<crate::grabs::move_grab::Snapping>,
     pub auto_arrange_icons: bool,
@@ -64,6 +67,8 @@ pub struct Preferences {
     pub dock: bool,
     pub clip: bool,
     pub dock_right: bool,
+    pub dock_lowered: bool,
+    pub clip_lowered: Vec<bool>,
     pub workspace_names: Vec<String>,
     pub menu: Value,
     pub menu_shortcuts: Vec<crate::shell::Action>,
@@ -77,12 +82,28 @@ pub struct Preferences {
     pub double_click_maximize: bool,
 }
 
+// src/workspace.c wWorkspaceRestoreState accepts both dictionaries and
+// the original array of names. Workspace zero exists even on first launch.
+pub fn workspace_names(workspaces: &[Value]) -> Vec<String> {
+    (0..workspaces
+        .len()
+        .clamp(1, wmaker_wayland::session::MAX_WORKSPACES))
+        .map(|i| {
+            workspaces
+                .get(i)
+                .and_then(|v| v.get("Name").string().or_else(|| v.string()))
+                .map(str::to_owned)
+                .unwrap_or_else(|| format!("Workspace {}", i + 1))
+        })
+        .collect()
+}
+
 impl Preferences {
     pub fn load() -> Self {
         let wm = domain("WindowMaker");
-        let menu = domain("WMRootMenu");
-        let mut shortcuts = wmaker_wayland::shortcuts::Shortcuts::load(&wm);
-        let menu_shortcuts = crate::shell::bind_menu(&menu, &mut shortcuts);
+        let menu = Value::Empty;
+        let shortcuts = wmaker_wayland::shortcuts::Shortcuts::load(&wm);
+        let menu_shortcuts = Vec::new();
         let state = domain("WMState");
         let dock = state.get("Dock");
         let read = |key| wm.get(key).string();
@@ -131,16 +152,7 @@ impl Preferences {
                 }),
             });
         }
-        let workspaces = state.get("Workspaces").array();
-        let workspace_names = (0..10)
-            .map(|i| {
-                workspaces
-                    .get(i)
-                    .and_then(|v| v.get("Name").string())
-                    .map(str::to_owned)
-                    .unwrap_or_else(|| format!("Workspace {}", i + 1))
-            })
-            .collect();
+        let workspace_names = workspace_names(state.get("Workspaces").array());
         let frame_color = |key, fallback| {
             solid_background(wm.get(key))
                 .map(to_rgb)
@@ -205,6 +217,7 @@ impl Preferences {
             dock_command,
             single_click: flag("SingleClickLaunch"),
             disable_miniwindows: flag("DisableMiniwindows"),
+            disable_blinking: flag("DisableBlinking"),
             circulate_raise: flag("CirculateRaise"),
             cycle_all_workspaces: flag("CycleAllWorkspaces"),
             cycle_active_head_only: flag("CycleActiveHeadOnly"),
@@ -239,6 +252,7 @@ impl Preferences {
                 heading: frame_color("MenuTitleBack", [0; 3]),
                 back: frame_color("MenuTextBack", [170; 3]),
                 highlight: label_color("HighlightColor", [255; 3]),
+                disabled: label_color("MenuDisabledColor", [127; 3]),
                 selected: label_color("HighlightTextColor", [0; 3]),
             },
             scale: wmaker_wayland::scale::factor(wm.get(wmaker_wayland::scale::KEY)),
@@ -253,6 +267,7 @@ impl Preferences {
             save_on_exit: flag("SaveSessionOnExit"),
             auto_focus: flag("AutoFocus"),
             cycle_workspaces: flag("CycleWorkspaces"),
+            advance_workspace: flag("AdvanceToNewWorkspace"),
             sloppy_focus: read("FocusMode").is_some_and(|s| {
                 matches!(
                     s.to_ascii_lowercase().as_str(),
@@ -266,6 +281,21 @@ impl Preferences {
             terminal,
             auto_arrange_icons: flag("AutoArrangeIcons"),
             dock_right,
+            dock_lowered: dock
+                .get("Lowered")
+                .string()
+                .is_some_and(|s| s.eq_ignore_ascii_case("YES")),
+            clip_lowered: state
+                .get("Workspaces")
+                .array()
+                .iter()
+                .map(|ws| {
+                    ws.get("Clip")
+                        .get("Lowered")
+                        .string()
+                        .is_none_or(|s| s.eq_ignore_ascii_case("YES"))
+                })
+                .collect(),
             snapping: flag("WindowSnapping").then(|| crate::grabs::move_grab::Snapping {
                 edge: read("SnapEdgeDetect")
                     .and_then(|s| s.parse().ok())
@@ -298,6 +328,7 @@ impl Preferences {
                 },
                 textures: wm.clone(),
                 border: label_color("FrameBorderColor", [0; 3]),
+                selected_border: label_color("FrameSelectedBorderColor", [255; 3]),
                 focused_border: label_color("FrameFocusedBorderColor", [0; 3]),
                 owner: frame_color("PTitleBack", [102; 3]),
                 owner_text: label_color("PTitleColor", [255; 3]),

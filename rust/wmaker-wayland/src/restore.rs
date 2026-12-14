@@ -37,6 +37,8 @@ pub struct Saved {
     pub mini: bool,
     pub shaded: bool,
     pub maximized: bool,
+    pub shortcut_mask: u16,
+    pub mark: Option<String>,
 }
 
 fn workspace(value: &Value, names: &[String]) -> Option<usize> {
@@ -71,6 +73,31 @@ fn record(workspace: usize, names: &[String]) -> Dictionary {
     d
 }
 
+fn restored_names(root: &Value, configured: &[String]) -> Vec<String> {
+    let saved = root.get("Workspaces").array();
+    if !saved.is_empty() {
+        let mut names = crate::preferences::workspace_names(saved);
+        // A rename made in the shared WMState takes precedence.
+        for (name, latest) in names.iter_mut().zip(configured) {
+            name.clone_from(latest);
+        }
+        return names;
+    }
+    // Older native sessions recorded indices but did not save Workspaces.
+    // Keep their windows accessible when WMState has fewer entries.
+    let mut names = configured.to_vec();
+    let count = std::iter::once(root)
+        .chain(root.get("Applications").array().iter().take(MAX_WINDOWS))
+        .filter_map(|v| v.get("WorkspaceIndex").string()?.parse::<usize>().ok())
+        .filter(|&i| i <= wmaker_wayland::session::MAX_WORKSPACES)
+        .max()
+        .unwrap_or_default();
+    for i in names.len()..count {
+        names.push(format!("Workspace {}", i + 1));
+    }
+    names
+}
+
 impl Saved {
     fn encode(&self, names: &[String]) -> Value {
         let mut d = record(self.workspace, names);
@@ -80,6 +107,13 @@ impl Saved {
             Value::String(format!("{}x{}+{}+{}", r.size.w, r.size.h, r.loc.x, r.loc.y)),
         );
         d.insert("Name".into(), Value::String(self.id.clone()));
+        d.insert(
+            "ShortcutMask".into(),
+            Value::String(self.shortcut_mask.to_string()),
+        );
+        if let Some(mark) = &self.mark {
+            d.insert("MarkKey".into(), Value::String(mark.clone()));
+        }
         if let Some(source) = &self.launcher {
             d.insert("Launcher".into(), Value::String(source.clone()));
         }
@@ -125,6 +159,16 @@ impl Saved {
             mini: flag("Miniaturized"),
             shaded: flag("Shaded"),
             maximized: flag("Maximized"),
+            shortcut_mask: v
+                .get("ShortcutMask")
+                .string()
+                .and_then(|s| s.parse().ok())
+                .unwrap_or_default(),
+            mark: v
+                .get("MarkKey")
+                .string()
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned),
         })
     }
 }
@@ -186,6 +230,13 @@ impl WindowMaker {
             .iter()
             .find(|(_, a)| a.as_slice() == args)
             .map(|(name, _)| format!("xdg:{name}"))
+    }
+
+    // Equivalent of RelaunchWindow for clients with a known launcher. Native
+    // toplevels do not expose WM_COMMAND. An app_id is never executable text.
+    pub fn relaunch_args(&self, window: &Window) -> Option<Vec<String>> {
+        let (_, source) = window.user_data().get::<Origin>()?.0.as_ref()?;
+        self.resolve_launcher(source)
     }
 
     fn resolve_launcher(&self, source: &str) -> Option<Vec<String>> {
@@ -260,6 +311,10 @@ impl WindowMaker {
     pub fn save_session(&mut self) -> io::Result<()> {
         let names = &self.preferences.workspace_names;
         let mut root = record(self.workspace, names);
+        root.insert(
+            "Workspaces".into(),
+            Value::Array(names.iter().cloned().map(Value::String).collect()),
+        );
         let mut apps = Vec::new();
         let mut processes = HashSet::new();
         for (idx, space) in
@@ -302,6 +357,8 @@ impl WindowMaker {
                     mini: !frame::shown(window),
                     shaded: frame::shaded(window),
                     maximized,
+                    shortcut_mask: self.groups.mask(window),
+                    mark: crate::marks::label(window),
                 };
                 apps.push(saved.encode(names));
                 if apps.len() > MAX_WINDOWS {
@@ -333,6 +390,10 @@ impl WindowMaker {
         if restore {
             match defaults::read(DOMAIN) {
                 Ok(root @ Value::Dict(_)) => {
+                    self.preferences.workspace_names =
+                        restored_names(&root, &self.preferences.workspace_names);
+                    self.inactive
+                        .resize_with(self.preferences.workspace_names.len(), Default::default);
                     let names = &self.preferences.workspace_names;
                     self.workspace = workspace(&root, names).unwrap_or(self.workspace);
                     self.saved.pending = root
@@ -381,6 +442,27 @@ impl WindowMaker {
 mod tests {
     use super::*;
     #[test]
+    fn layout_includes_empty_workspaces_and_legacy_session_indices() {
+        let configured = vec!["Main".to_owned()];
+        let old = crate::plist::parse(
+            "{WorkspaceIndex=2; Applications=({WorkspaceIndex=10;},{WorkspaceIndex=101;});}",
+        )
+        .unwrap();
+        let legacy = restored_names(&old, &configured);
+        assert_eq!(legacy.len(), 10);
+        assert_eq!(legacy[9], "Workspace 10");
+        let saved = crate::plist::parse("{Workspaces=(Old,{Name=Work;},Empty);}").unwrap();
+        assert_eq!(
+            restored_names(&saved, &configured),
+            ["Main", "Work", "Empty"]
+        );
+        assert_eq!(crate::preferences::workspace_names(&[]), ["Workspace 1"]);
+        assert_eq!(
+            crate::preferences::workspace_names(&vec![Value::Empty; 101]).len(),
+            100
+        );
+    }
+    #[test]
     fn geometry_with_negative_position_survives_plist_and_renaming() {
         let names = vec!["Main".into(), "Work".into()];
         let saved = Saved {
@@ -391,9 +473,13 @@ mod tests {
             mini: true,
             shaded: false,
             maximized: true,
+            shortcut_mask: 513,
+            mark: Some("q".to_owned()),
         };
         let text = defaults::description(&saved.encode(&names));
         let v = crate::plist::parse_exact(text.as_bytes()).unwrap();
+        assert_eq!(v.get("ShortcutMask").string(), Some("513"));
+        assert_eq!(v.get("MarkKey").string(), Some("q"));
         assert_eq!(
             Saved::decode(&v, &["Main".into(), "Renamed".into()]),
             Some(saved)

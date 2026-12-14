@@ -1,4 +1,4 @@
-# Rust migration checkpoint · 2026-12-12
+# Rust migration checkpoint · 2026-12-14
 
 [Build instructions](../README#rust-and-wayland) and [migration map](MAP.md).
 
@@ -28,19 +28,26 @@ The banner and scrollable toolbar expose all 16 sections enabled in WPrefs.c.
 The menu editor uses a Wayland subsurface. See the WPrefs section of the
 map for the remaining gaps in texture editing, menus and keyboard actions.
 Settings marked † are saved for X11 only. See [the migration map](MAP.md#wprefs). The root menu
-preserves supported entries in their configured order. Legacy dynamic
-menus and some commands are still missing. The Dock and Clip use opposite
+preserves supported entries in their configured order. Traditional macros, file and directory
+menus and both pipe formats are available. Opening a pipe executes its
+configured command. Only use trusted menu definitions. The Dock and Clip use opposite
 sides of the primary display. Arbitrary coordinates, running application
 indicators and all Clip operations are still incomplete.
 
 ## Checks
 
 - Use `make -f Makefile.wayland check` with the same FEATURES as the build.
-  Both combined and standalone DRM configurations passed 136 Rust tests
+  Both combined and standalone DRM configurations passed 170 Rust tests
   across the desktop and thirteen libraries. Run `make check` for the X11 tree.
 - The CLI tests in test/wayland-{defaults,iconset,style,convertfonts,wmconfig}.py cover 543
   process comparisons, 48 concurrent updates and all 41 distributed styles.
   The two icon tools also passed 74 Rust Anything process replays in total.
+- The [nested menu test](../test/wayland-rootmenu.py) drives the compositor
+  on a private Weston and Xwayland display with XTest. It exercises dynamic
+  keyboard bindings, cancellation, directory commands, PRIMARY transfer,
+  prompts, mark capture, shortcut persistence and the installed styles menu.
+  It compares the Clip pixels before and after raising and lowering it over
+  a maximized client. It requires Weston, xwayland-run, libXtst and GTK 3.
 - [Desktop test](../test/wayland-desktop.py) verifies client commits without
   a host compositor. [GTK smoke test](../test/wayland-smoke.py) checks two
   output configurations, optionally with a managed X11 window.
@@ -76,7 +83,10 @@ indicators and all Clip operations are still incomplete.
 - Native WPrefs still lacks several WINGs controls and effects. Placement
   supports automatic, centred, random and cascade modes. The host controls
   nested pointer acceleration. Keyboard shortcuts can be multi-key sequences.
-  Pipe menus and some legacy image and menu formats remain unsupported.
+  Advanced prompt history, some built-in actions and legacy formats remain
+  open. Native surfaces have no XID for %w. Primary selection text is passed
+  as a shell argument. Menu files and pipe output are bounded. Rectangle
+  selection uses a solid outline. Relaunch requires a recognized launcher.
   The viewer does not implement X11 drag and drop. Dockapps, reopening
   delegated clients, document restoration, additional X11 libraries and
   programs remain open.

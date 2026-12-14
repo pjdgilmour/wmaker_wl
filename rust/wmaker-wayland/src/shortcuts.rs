@@ -8,7 +8,26 @@ use std::{
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum WindowOption {
+    KeepOnTop,
+    KeepAtBottom,
+    Omnipresent,
+}
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum MarkOp {
+    Set,
+    Unset,
+    Bring,
+    Jump,
+    Swap,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Shortcut {
+    Mark(MarkOp),
+    Select,
+    ToggleOption(WindowOption),
+    WindowShortcut(usize),
     RootMenu,
     MenuEntry(usize),
     WindowList,
@@ -37,7 +56,13 @@ pub enum Shortcut {
     MoveTo(usize),
     Step(bool),
     MoveStep(bool),
+    Layer(bool),
+    MoveLayer(bool),
     Monitor(bool),
+    Relaunch,
+    SwitchScreen,
+    DockRaiseLower,
+    ClipRaiseLower,
 }
 use Shortcut::*;
 
@@ -517,6 +542,10 @@ const ACTIONS: &[(&str, Shortcut)] = &[
     ("BLCMaximizeKey", Resize(-1, 1)),
     ("BRCMaximizeKey", Resize(1, 1)),
     ("MaximusKey", Maximus),
+    ("SelectKey", Select),
+    ("KeepOnTopKey", ToggleOption(WindowOption::KeepOnTop)),
+    ("KeepAtBottomKey", ToggleOption(WindowOption::KeepAtBottom)),
+    ("OmnipresentKey", ToggleOption(WindowOption::Omnipresent)),
     ("RaiseKey", Raise),
     ("LowerKey", Lower),
     ("RaiseLowerKey", RaiseLower),
@@ -530,7 +559,14 @@ const ACTIONS: &[(&str, Shortcut)] = &[
     ("GroupNextKey", Group(true)),
     ("GroupPrevKey", Group(false)),
     ("CenterKey", Center),
+    ("MarkSetKey", Mark(MarkOp::Set)),
+    ("MarkUnsetKey", Mark(MarkOp::Unset)),
+    ("MarkBringKey", Mark(MarkOp::Bring)),
+    ("MarkJumpKey", Mark(MarkOp::Jump)),
+    ("MarkSwapKey", Mark(MarkOp::Swap)),
     ("CloseKey", Close),
+    ("DockRaiseLowerKey", DockRaiseLower),
+    ("ClipRaiseLowerKey", ClipRaiseLower),
     ("Workspace1Key", Workspace(0)),
     ("Workspace2Key", Workspace(1)),
     ("Workspace3Key", Workspace(2)),
@@ -544,6 +580,8 @@ const ACTIONS: &[(&str, Shortcut)] = &[
     ("NextWorkspaceKey", Step(true)),
     ("PrevWorkspaceKey", Step(false)),
     ("LastWorkspaceKey", LastWorkspace),
+    ("NextWorkspaceLayerKey", Layer(true)),
+    ("PrevWorkspaceLayerKey", Layer(false)),
     ("MoveToWorkspace1Key", MoveTo(0)),
     ("MoveToWorkspace2Key", MoveTo(1)),
     ("MoveToWorkspace3Key", MoveTo(2)),
@@ -557,8 +595,22 @@ const ACTIONS: &[(&str, Shortcut)] = &[
     ("MoveToNextWorkspaceKey", MoveStep(true)),
     ("MoveToPrevWorkspaceKey", MoveStep(false)),
     ("MoveToLastWorkspaceKey", MoveLast),
+    ("MoveToNextWorkspaceLayerKey", MoveLayer(true)),
+    ("MoveToPrevWorkspaceLayerKey", MoveLayer(false)),
+    ("WindowShortcut1Key", WindowShortcut(0)),
+    ("WindowShortcut2Key", WindowShortcut(1)),
+    ("WindowShortcut3Key", WindowShortcut(2)),
+    ("WindowShortcut4Key", WindowShortcut(3)),
+    ("WindowShortcut5Key", WindowShortcut(4)),
+    ("WindowShortcut6Key", WindowShortcut(5)),
+    ("WindowShortcut7Key", WindowShortcut(6)),
+    ("WindowShortcut8Key", WindowShortcut(7)),
+    ("WindowShortcut9Key", WindowShortcut(8)),
+    ("WindowShortcut10Key", WindowShortcut(9)),
     ("MoveTo12to6Head", Monitor(true)),
     ("MoveTo6to12Head", Monitor(false)),
+    ("WindowRelaunchKey", Relaunch),
+    ("ScreenSwitchKey", SwitchScreen),
     ("RunKey", Run),
     ("ExitKey", Exit),
 ];
@@ -647,6 +699,7 @@ struct Node {
     actions: Vec<Shortcut>,
 }
 pub struct Shortcuts {
+    reserved: std::collections::HashSet<Chord>,
     nodes: Vec<Node>,
     current: usize,
     cancel: Option<Chord>,
@@ -680,6 +733,9 @@ impl Shortcuts {
         Self::bind(&mut self.nodes, chain, Shortcut::MenuEntry(index));
         true
     }
+    pub fn bound(&self, label: &str) -> bool {
+        Chord::parse(label).is_some_and(|key| self.reserved.contains(&key))
+    }
     fn from_domains(wm: &Value, user: &Value) -> Self {
         let mut nodes = vec![Node::default()];
         for &(key, action) in ACTIONS {
@@ -693,6 +749,7 @@ impl Shortcuts {
             .unwrap_or(500)
             .max(0);
         Self {
+            reserved: nodes[0].children.keys().copied().collect(),
             nodes,
             current: 0,
             cancel: Chord::parse(&effective(wm, user, "KeychainCancelKey")),

@@ -372,6 +372,7 @@ pub fn handle_commit(space: &mut Space<Window>, surface: &WlSurface) -> Option<(
     if new_loc.x.is_some() || new_loc.y.is_some() {
         // If TOP or LEFT side of the window got resized, we have to move it
         space.map_element(window, window_loc, false);
+        crate::stacking::restack(space);
     }
 
     Some(())

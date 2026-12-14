@@ -3,6 +3,7 @@ pub mod catalog;
 pub mod client;
 pub mod defaults;
 pub mod icons;
+pub mod menu_parser;
 pub mod plist;
 pub mod scale;
 pub mod session;

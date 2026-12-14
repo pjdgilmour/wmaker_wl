@@ -5,6 +5,8 @@ use crate::{
 };
 use std::{io, path::Path};
 
+pub const MAX_WORKSPACES: usize = 100; // src/wconfig.h
+
 #[derive(Clone)]
 pub enum Edit {
     Rename(usize, String),
@@ -27,7 +29,7 @@ fn field<'a>(dict: &'a mut Dictionary, name: &str, initial: Value) -> &'a mut Va
 
 fn apply(root: &mut Dictionary, base: &Value, edit: Edit) -> io::Result<()> {
     if let Edit::Rename(index, label) = edit {
-        if index >= 10 || label.trim().is_empty() {
+        if index >= MAX_WORKSPACES || label.trim().is_empty() {
             return Err(invalid());
         }
         let Value::Array(list) = field(root, "Workspaces", base.get("Workspaces").clone()) else {
@@ -41,10 +43,11 @@ fn apply(root: &mut Dictionary, base: &Value, edit: Edit) -> io::Result<()> {
             );
             list.push(Value::Dict(entry));
         }
-        let Value::Dict(item) = &mut list[index] else {
-            return Err(invalid());
-        };
-        *field(item, "Name", Value::Empty) = Value::String(label);
+        match &mut list[index] {
+            Value::Dict(item) => *field(item, "Name", Value::Empty) = Value::String(label),
+            Value::String(name) => *name = label,
+            _ => return Err(invalid()),
+        }
         return Ok(());
     }
     let Value::Dict(dock) = field(root, "Dock", base.get("Dock").clone()) else {
@@ -120,6 +123,21 @@ pub fn save(edit: Edit) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn workspace_names_reach_the_original_hundred_workspace_limit() {
+        let mut root = Dictionary::default();
+        root.insert(
+            "Workspaces".into(),
+            Value::Array(vec![Value::String("Old".into())]),
+        );
+        let base = Value::Empty;
+        apply(&mut root, &base, Edit::Rename(0, "Main".into())).unwrap();
+        apply(&mut root, &base, Edit::Rename(99, "Last".into())).unwrap();
+        assert!(apply(&mut root, &base, Edit::Rename(100, "Too many".into())).is_err());
+        let names = root.get("Workspaces").unwrap().array();
+        assert_eq!(names[0].string(), Some("Main"));
+        assert_eq!(names[99].get("Name").string(), Some("Last"));
+    }
     #[test]
     fn preserves_clips_and_refuses_stale_deletions() {
         let base = parse_exact(include_bytes!("../../../WindowMaker/Defaults/WMState.in")).unwrap();

@@ -371,6 +371,9 @@ fn release_input(state: &mut WindowMaker) {
     state.snap_preview = None;
     let ptr = state.seat.get_pointer().unwrap();
     state.shell.cancel_pointer_actions();
+    if state.groups.selecting() {
+        state.groups.clear();
+    }
     for button in std::mem::take(&mut state.forwarded_buttons) {
         ptr.button(
             state,

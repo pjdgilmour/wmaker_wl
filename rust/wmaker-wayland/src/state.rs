@@ -34,6 +34,8 @@ pub struct WindowMaker {
 
     pub cascade_index: i32,
     pub pending_raise: Option<(Window, std::time::Instant)>,
+    pub groups: crate::groups::Groups,
+    pub mark_capture: Option<crate::marks::Mode>,
     pub shell: crate::shell::Shell,
     pub saved: crate::restore::Session,
     pub preferences: crate::preferences::Preferences,
@@ -43,7 +45,7 @@ pub struct WindowMaker {
     pub session: Option<smithay::backend::session::libseat::LibSeatSession>,
     pub needs_redraw: bool,
     pub space: Space<Window>,
-    pub inactive: [Space<Window>; 10],
+    pub inactive: Vec<Space<Window>>,
     pub workspace: usize,
     pub last_workspace: usize,
     #[cfg(feature = "drm")]
@@ -116,6 +118,10 @@ impl WindowMaker {
         if !classic {
             shell.scan_applications();
         }
+        let preferences = crate::preferences::Preferences::load();
+        let inactive = std::iter::repeat_with(Space::default)
+            .take(preferences.workspace_names.len())
+            .collect();
         Ok(Self {
             kde_decoration,
             pressed_frame: None,
@@ -127,18 +133,20 @@ impl WindowMaker {
             pending_raise: None,
             shell,
             saved: Default::default(),
-            preferences: crate::preferences::Preferences::load(),
+            preferences,
             classic,
             cursor: smithay::input::pointer::CursorImageStatus::default_named(),
             #[cfg(feature = "drm")]
             session: None,
             needs_redraw: true,
             space,
-            inactive: Default::default(),
+            inactive,
             workspace: 0,
             last_workspace: 0,
             #[cfg(feature = "drm")]
             forwarded_buttons: Default::default(),
+            groups: Default::default(),
+            mark_capture: None,
             intercepted: Default::default(),
             loop_signal,
             socket_name,

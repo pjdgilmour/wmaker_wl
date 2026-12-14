@@ -143,6 +143,12 @@ pub fn user_root() -> Option<PathBuf> {
 }
 
 pub fn domain(name: &str) -> Value {
+    domain_for_screen(name, None)
+}
+
+/// Supply the actual logical screen size only once the backend has outputs.
+/// In the compositor OPEN_MENU entries remain lazy until their first opening.
+pub fn domain_for_screen(name: &str, screen: Option<(i32, i32)>) -> Value {
     let home = env::var_os("HOME").map(PathBuf::from);
     let root = user_root();
     let prefix = env::current_exe()
@@ -155,7 +161,50 @@ pub fn domain(name: &str) -> Value {
         root.as_deref(),
         prefix.as_deref(),
         locale.as_deref(),
+        screen,
     )
+}
+
+fn search_dirs(home: Option<&Path>, root: Option<&Path>, prefix: Option<&Path>) -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    if let Some(dir) = root {
+        dirs.push(dir.join("Library/WindowMaker"));
+    }
+    if let Some(dir) = home {
+        let default = dir.join("GNUstep/Library/WindowMaker");
+        if !dirs.contains(&default) {
+            dirs.push(default);
+        }
+    }
+    if let Some(dir) = prefix {
+        dirs.push(dir.join("share/WindowMaker"));
+    }
+    dirs
+}
+
+pub fn menu_search() -> Vec<PathBuf> {
+    let home = env::var_os("HOME").map(PathBuf::from);
+    let prefix = env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent()?.parent().map(Path::to_owned));
+    search_dirs(home.as_deref(), user_root().as_deref(), prefix.as_deref())
+}
+
+pub fn menu_path(name: &str, search: &[PathBuf]) -> Option<PathBuf> {
+    let home = env::var_os("HOME").map(PathBuf::from);
+    let locale = crate::messages_locale();
+    MenuFiles {
+        home: home.as_deref(),
+        dirs: search,
+        locale: locale
+            .as_deref()
+            .and_then(|s| s.split('.').next())
+            .filter(|s| !matches!(*s, "" | "C" | "POSIX") && !s.contains('/')),
+        screen: None,
+        remaining: 0,
+        bytes: 0,
+    }
+    .find(name, Path::new("."))
 }
 
 fn load_domain(
@@ -164,25 +213,14 @@ fn load_domain(
     root: Option<&Path>,
     prefix: Option<&Path>,
     locale: Option<&str>,
+    screen: Option<(i32, i32)>,
 ) -> Value {
     let system = prefix.map(|dir| dir.join("etc/WindowMaker").join(name));
     let personal = root.map(|dir| dir.join("Defaults").join(name));
     if name == "WMRootMenu" {
         // A menu is replaced as a unit. Resolve user references before falling
         // back to the installed menu, then to the embedded one.
-        let mut dirs = Vec::new();
-        if let Some(dir) = root {
-            dirs.push(dir.join("Library/WindowMaker"));
-        }
-        if let Some(dir) = home {
-            let default = dir.join("GNUstep/Library/WindowMaker");
-            if !dirs.contains(&default) {
-                dirs.push(default);
-            }
-        }
-        if let Some(dir) = prefix {
-            dirs.push(dir.join("share/WindowMaker"));
-        }
+        let dirs = search_dirs(home, root, prefix);
         let locale = locale
             .and_then(|s| s.split('.').next())
             .filter(|s| !matches!(*s, "" | "C" | "POSIX") && !s.contains('/'));
@@ -191,6 +229,7 @@ fn load_domain(
                 home,
                 dirs: &dirs,
                 locale,
+                screen,
                 remaining: 64,
                 bytes: 1024 * 1024,
             };
@@ -223,12 +262,13 @@ fn load_domain(
     data
 }
 
-// Static property-list menus only. Bound both chains of aliases and the
+// Bound both chains of aliases and the
 // total work of a tree that includes the same menu in several branches.
 struct MenuFiles<'a> {
     home: Option<&'a Path>,
     dirs: &'a [PathBuf],
     locale: Option<&'a str>,
+    screen: Option<(i32, i32)>,
     remaining: usize,
     bytes: u64,
 }
@@ -278,13 +318,43 @@ impl MenuFiles<'_> {
         }
         self.bytes -= read as u64;
         let parent = path.parent()?;
-        match parse(&text)? {
+        match parse(&text).or_else(|| match self.screen {
+            Some(size) => crate::menu_parser::parse_with_screen(&text, path, self.dirs, size).ok(),
+            None => crate::menu_parser::parse(&text, path, self.dirs).ok(),
+        })? {
             Value::String(name) => self.load(&self.find(&name, parent)?, depth + 1),
             Value::Array(mut fields) if fields.first()?.string().is_some() => {
-                self.expand_submenus(&mut fields, parent, depth);
+                if self.screen.is_none() {
+                    self.expand_submenus(&mut fields, parent, depth);
+                } else {
+                    self.relative_sources(&mut fields, parent);
+                }
                 Some(Value::Array(fields))
             }
             _ => None,
+        }
+    }
+
+    fn relative_sources(&self, fields: &mut [Value], parent: &Path) {
+        for entry in fields.iter_mut().skip(1) {
+            let Value::Array(items) = entry else { continue };
+            if matches!(items.get(1), Some(Value::Array(_))) {
+                self.relative_sources(items, parent);
+                continue;
+            }
+            if let [_, Value::String(cmd), Value::String(name)] = items.as_mut_slice() {
+                if cmd == "OPEN_MENU"
+                    && Path::new(name).is_relative()
+                    && !name.contains(['"', '|', '$'])
+                {
+                    if let Some(path) = self
+                        .find(name, parent)
+                        .filter(|p| p.parent() == Some(parent))
+                    {
+                        *name = format!("\"{}\"", path.display());
+                    }
+                }
+            }
         }
     }
 
@@ -501,7 +571,8 @@ mod tests {
                 "{Ab={Icon=a;};ab={Icon=b;};}",
             )
             .unwrap();
-            let Value::Dict(data) = load_domain("WMWindowAttributes", None, Some(dir), None, None)
+            let Value::Dict(data) =
+                load_domain("WMWindowAttributes", None, Some(dir), None, None, None)
             else {
                 panic!()
             };
@@ -550,6 +621,7 @@ mod tests {
             Some(&dir.join("user")),
             Some(dir),
             Some("pt_BR.UTF-8"),
+            None,
         )
     }
 
@@ -577,6 +649,29 @@ mod tests {
         });
     }
 
+    #[test]
+    fn compositor_loads_traditional_root_and_leaves_file_sources_lazy() {
+        menu_fixture("screen", |dir| {
+            let user = dir.join("user/Defaults");
+            fs::write(user.join("WMRootMenu"), "menu").unwrap();
+            fs::write(
+                user.join("menu"),
+                "Tools MENU\nWidth EXEC echo SCR_WIDTH\nExternal OPEN_MENU child\nTools END\n",
+            )
+            .unwrap();
+            fs::write(user.join("child"), "(Sub,(Save,SAVE_SESSION))").unwrap();
+            let menu = load_domain(
+                "WMRootMenu",
+                Some(dir),
+                Some(&dir.join("user")),
+                Some(dir),
+                None,
+                Some((960, 720)),
+            );
+            assert_eq!(menu.array()[1].array()[2].string(), Some("echo 960"));
+            assert_eq!(menu.array()[2].array()[1].string(), Some("OPEN_MENU"));
+        })
+    }
     #[test]
     fn menu_references_are_bounded_and_never_execute_pipes() {
         menu_fixture("limits", |dir| {

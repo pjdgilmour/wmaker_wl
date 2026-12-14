@@ -1,4 +1,5 @@
 //! Window Maker desktop controls, composited directly with Wayland surfaces.
+use crate::rootmenu::{Contents, Entry, Pending, Source};
 use crate::{
     desktop::mapped,
     frame::{FrameElement, Strip, Target},
@@ -23,6 +24,7 @@ use smithay::{
     wayland::{compositor::with_states, shell::xdg::XdgToplevelSurfaceData},
 };
 use std::{cell::RefCell, collections::HashMap, process::Child};
+use wmaker_wayland::shortcuts::{Shortcut, WindowOption};
 
 type Pos = Point<i32, Logical>;
 type Rect = Rectangle<i32, Logical>;
@@ -33,8 +35,10 @@ const GREY: [u8; 3] = [170; 3];
 
 use wmaker_wayland::session::{self, Edit};
 
-#[derive(Clone, Copy)]
+use crate::menu_command::{self, Expansion, Selection, Step};
+#[derive(Clone)]
 enum Prompt {
+    Argument(Expansion),
     Run,
     Add,
     Rename,
@@ -42,6 +46,17 @@ enum Prompt {
 
 #[derive(Clone)]
 pub enum Action {
+    Disabled,
+    Dynamic(Source),
+    Expand(Expansion, String),
+    SelectWindow(Window),
+    WindowOptions(Window),
+    OtherMax(Window),
+    Geometry(Window, Shortcut),
+    Toggle(Window, WindowOption),
+    Assign(Window, usize),
+    NewWorkspace,
+    DeleteLast,
     Refresh,
     SaveSession,
     ClearSession,
@@ -80,12 +95,19 @@ impl Action {
     fn cascade(&self) -> bool {
         matches!(
             self,
-            Self::Windows | Self::Workspaces | Self::Submenu(..) | Self::MoveTo(_)
+            Self::Dynamic(_)
+                | Self::WindowOptions(_)
+                | Self::OtherMax(_)
+                | Self::Windows
+                | Self::Workspaces
+                | Self::Submenu(..)
+                | Self::MoveTo(_)
         )
     }
 }
 
 pub struct Menu {
+    pending: Option<Pending>,
     parent: Option<Box<Menu>>,
     title: String,
     command: Option<(Prompt, String)>,
@@ -97,6 +119,11 @@ pub struct Menu {
 }
 
 impl Menu {
+    fn key(&self) -> Vec<usize> {
+        let mut path: Vec<_> = self.chain().filter_map(|m| m.selected).collect();
+        path.reverse();
+        path
+    }
     fn row(&self, pos: Pos) -> Option<usize> {
         let y = pos.y - self.bounds.loc.y;
         if !self.bounds.contains(pos) || y < HEADER {
@@ -109,6 +136,7 @@ impl Menu {
         if self.selected == selected {
             return;
         }
+        self.pending = None;
         self.selected = selected;
         if let Some(i) = selected {
             let rows = ((self.bounds.size.h - HEADER) / ROW).max(1) as usize;
@@ -160,7 +188,24 @@ impl Menu {
             );
         }
         if let Some((_, command)) = &self.command {
-            canvas.rect(1, HEADER, w - 2, ROW, style.highlight);
+            let line = if let Some((caption, _)) = self.items.get(1) {
+                canvas.rect(1, HEADER, w - 2, ROW, style.back);
+                if let Some(font) = &style.text.font {
+                    canvas.label_px(
+                        font,
+                        caption,
+                        (6, HEADER + 3),
+                        w - 10,
+                        style.text.color,
+                        false,
+                        style.text.px,
+                    );
+                }
+                HEADER + ROW
+            } else {
+                HEADER
+            };
+            canvas.rect(1, line, w - 2, ROW, style.highlight);
             if let Some(font) = &style.text.font {
                 let start = command
                     .char_indices()
@@ -171,7 +216,7 @@ impl Menu {
                 canvas.label_px(
                     font,
                     &format!("{}▏", &command[start..]),
-                    (6, HEADER + 4),
+                    (6, line + 4),
                     w - 10,
                     style.selected,
                     false,
@@ -251,16 +296,36 @@ impl Menu {
                 }
             }
             if let Some(font) = &style.text.font {
+                let (label, right) = label.rsplit_once('\t').unwrap_or((label, ""));
+                let color = if matches!(action, Action::Disabled) {
+                    style.disabled
+                } else if selected {
+                    style.selected
+                } else {
+                    style.text.color
+                };
+                let right_width = if right.is_empty() {
+                    0
+                } else {
+                    wmaker_wayland::widgets::text_width(font, right, style.text.px) + 12
+                };
+                if right_width > 0 {
+                    canvas.label_px(
+                        font,
+                        right,
+                        ((w - right_width + 6).max(6), y + 3),
+                        right_width - 6,
+                        color,
+                        false,
+                        style.text.px,
+                    );
+                }
                 canvas.label_px(
                     font,
                     label,
                     (6, y + 3),
-                    w - if action.cascade() { 22 } else { 10 },
-                    if selected {
-                        style.selected
-                    } else {
-                        style.text.color
-                    },
+                    (w - right_width - if action.cascade() { 22 } else { 10 }).max(0),
+                    color,
                     false,
                     style.text.px,
                 );
@@ -280,6 +345,9 @@ impl Menu {
 #[derive(Default)]
 pub struct Shell {
     pub menu: Option<Menu>,
+    pub tile_stack: crate::stacking::TileStack,
+    selection: Option<Selection>,
+    generated: std::collections::BTreeMap<Vec<usize>, (Source, Value)>,
     pub(crate) catalog: wmaker_wayland::catalog::Catalog,
     scanning: Option<std::thread::JoinHandle<wmaker_wayland::catalog::Catalog>>,
     pub(crate) children: Vec<(Child, Option<String>)>,
@@ -288,8 +356,26 @@ pub struct Shell {
     pub captured: Option<u32>,
     clip_button: i32,
     last_tile: Option<(Tile, u32)>,
-    last_title: Option<(Window, Pos, u32)>,
+    last_title: Option<(Window, Pos, u32, u32)>,
 }
+
+fn double_title_click<W: PartialEq>(
+    previous: Option<(W, Pos, u32, u32)>,
+    window: &W,
+    pos: Pos,
+    button: u32,
+    time: u32,
+    delay: u32,
+) -> bool {
+    previous.is_some_and(|(w, p, b, t)| {
+        w == *window
+            && b == button
+            && time.wrapping_sub(t) <= delay
+            && p.x.abs_diff(pos.x) <= 4
+            && p.y.abs_diff(pos.y) <= 4
+    })
+}
+
 impl Shell {
     pub fn scan_applications(&mut self) {
         if self.scanning.as_ref().is_none_or(|job| job.is_finished()) {
@@ -552,6 +638,16 @@ fn menu_items(list: &Value, catalog: bool) -> Items {
             // an argument. The XDG catalog is limited to desktop commands.
             if !catalog {
                 let action = match cmd {
+                    "OPEN_MENU" | "OPEN_PLMENU" => {
+                        let Some(source) = fields
+                            .get(idx + 1)
+                            .and_then(Value::string)
+                            .and_then(|s| Source::parse(s, cmd == "OPEN_PLMENU"))
+                        else {
+                            continue;
+                        };
+                        Action::Dynamic(source)
+                    }
                     "SAVE_SESSION" => Action::SaveSession,
                     "CLEAR_SESSION" => Action::ConfirmClear,
                     "WORKSPACE_MENU" => Action::Workspaces,
@@ -577,35 +673,34 @@ fn menu_items(list: &Value, catalog: bool) -> Items {
             }
             continue;
         }
-        if cmd == "SHEXEC" && arg.starts_with("%a(") && arg.ends_with(')') {
-            items.push((name.into(), Action::Run));
-            continue;
-        }
         if matches!(arg, "xterm" | "xterm -sb") {
             items.push((name.into(), Action::Terminal));
             continue;
         }
-        if arg == "WPrefs" || arg.ends_with("/WPrefs") {
+        if arg == "#wprefs#" || arg == "WPrefs" || arg.ends_with("/WPrefs") {
             items.push((
                 name.into(),
                 Action::Launch(crate::restore::preferences_command()),
             ));
             continue;
         }
-        // Keep the menu order from WMRootMenu even if a program is absent.
-        // Expansion of legacy prompts and selections still needs WINGs.
-        if arg.contains('%') {
-            continue;
+        let mut arg = menu_command::native_command(arg);
+        if let Some(root) = crate::plist::user_root() {
+            if let Ok(path) = shlex::try_quote(&root.to_string_lossy()) {
+                arg = arg.replace("#usergnusteppath#", &path)
+            }
         }
-        let cmdline = if cmd == "EXEC" {
+        let line = if cmd == "EXEC" {
             format!("exec {arg}")
         } else {
-            arg.into()
+            arg
         };
-        items.push((
-            name.into(),
-            Action::Launch(vec!["/bin/sh".into(), "-c".into(), cmdline]),
-        ));
+        let action = if line.contains(['%', '\\']) {
+            Action::Expand(Expansion::new(line), String::new())
+        } else {
+            Action::Launch(menu_command::shell(line, None))
+        };
+        items.push((name.into(), action));
     }
     items
 }
@@ -628,6 +723,25 @@ impl WindowMaker {
             output.size.h -= 2 * y;
         }
         output
+    }
+    pub fn tile_at(&self, pos: Pos) -> Option<crate::stacking::Position> {
+        let output = self.output_rect();
+        if !output.contains(pos) {
+            return None;
+        }
+        let size = self.preferences.icon_size;
+        if pos.x >= size
+            && pos.x < output.size.w - size
+            && !self.clip_rect(output).is_some_and(|r| r.contains(pos))
+        {
+            return None;
+        }
+        let tiles = self.tiles(output);
+        self.tile_positions().find(|t| {
+            tiles
+                .iter()
+                .any(|(r, tile, _)| matches!(tile, Tile::Clip(..)) == t.clip() && r.contains(pos))
+        })
     }
     pub(crate) fn over_tile(&self, pos: Pos) -> bool {
         self.tiles(self.output_rect())
@@ -694,6 +808,7 @@ impl WindowMaker {
     }
     pub fn render_tiles<R: ImportAll + ImportMem>(
         &self,
+        clip: bool,
         renderer: &mut R,
         output: Rect,
         result: &mut Vec<FrameElement<R>>,
@@ -703,6 +818,9 @@ impl WindowMaker {
     {
         let mut cache = self.shell.images.borrow_mut();
         for (rect, tile, _) in self.tiles(output) {
+            if matches!(tile, Tile::Clip(..)) != clip {
+                continue;
+            }
             let buf = cache.entry(tile).or_insert_with(|| {
                 let size = rect.size.w;
                 let mut canvas = self.preferences.texture.icon_tile(
@@ -774,7 +892,12 @@ impl WindowMaker {
         };
         let longest = items
             .iter()
-            .map(|(label, _)| width_of(&style.text, label))
+            .map(|(label, _)| match label.rsplit_once('\t') {
+                Some((text, right)) => {
+                    width_of(&style.text, text) + 12 + width_of(&style.text, right)
+                }
+                None => width_of(&style.text, label),
+            })
             .max()
             .unwrap_or(0);
         let padding = if items.iter().any(|(_, a)| a.cascade()) {
@@ -782,7 +905,7 @@ impl WindowMaker {
         } else {
             16
         };
-        let prompt = items.len() == 1 && items[0].0.is_empty();
+        let prompt = items.first().is_some_and(|(text, _)| text.is_empty());
         let width = (longest + padding)
             .max(width_of(&style.title, title) + 43)
             .max(if prompt { 250 } else { 48 })
@@ -798,6 +921,7 @@ impl WindowMaker {
             .y
             .clamp(output.loc.y, output.loc.y + (output.size.h - height).max(0));
         self.shell.menu = Some(Menu {
+            pending: None,
             parent: None,
             title: title.into(),
             command: None,
@@ -811,10 +935,13 @@ impl WindowMaker {
 
     pub fn reload_preferences(&mut self) {
         let previous = self.preferences.scale;
-        self.preferences = crate::preferences::Preferences::load();
+        let mut prefs = crate::preferences::Preferences::load();
+        self.sync_workspace_names(&mut prefs.workspace_names);
+        self.preferences = prefs;
         if previous != self.preferences.scale {
             self.rescale_outputs(previous);
         }
+        self.load_root_menu();
         self.shell.images.get_mut().clear();
         for window in self
             .space
@@ -827,13 +954,145 @@ impl WindowMaker {
         self.needs_redraw = true;
     }
 
+    fn menu_key(&self, label: &str, name: &str) -> String {
+        let wm = &self.preferences.frame.textures;
+        if let Some(key) = wm
+            .get(name)
+            .string()
+            .filter(|s| !s.eq_ignore_ascii_case("none") && !s.is_empty())
+        {
+            let short = crate::marks::short_label(key, wm.get("ModifierKeyShortLabels").array());
+            format!("{label}\t{short}")
+        } else {
+            label.into()
+        }
+    }
+
     pub fn run_action(&mut self, action: Action, pos: Pos, serial: Serial, time: u32) {
         use Action::*;
         self.shell.menu = None;
         let pt = wmaker_wayland::portuguese();
         let tr = |en: &'static str, pt_label: &'static str| if pt { pt_label } else { en };
         match action {
-            Dismiss => {}
+            Dismiss | Disabled | Dynamic(_) => {}
+            NewWorkspace => {
+                if self.new_workspace() {
+                    self.switch_workspace(self.inactive.len() - 1, serial, time);
+                }
+            }
+            DeleteLast => {
+                if self.inactive.len() > 1 && !self.delete_last_workspace(serial, time) {
+                    if let Some(name) = self.preferences.workspace_names.last() {
+                        let message = format!("Workspace \"{name}\" in use; cannot delete");
+                        self.open_menu(
+                            pos,
+                            tr("Error", "Erro"),
+                            vec![(message, Dismiss), ("OK".into(), Dismiss)],
+                        );
+                    }
+                }
+            }
+            SelectWindow(w) => self.toggle_selection(&w),
+            Toggle(w, which) => self.toggle_window_option(&w, which),
+            Assign(w, slot) => self.assign_shortcut(slot, &w),
+            Geometry(w, shortcut) => {
+                self.shortcut_geometry(&w, shortcut);
+                crate::stacking::restack(&mut self.space);
+            }
+            OtherMax(w) => {
+                use Shortcut::{Center, Maximus, Resize};
+                let items = [
+                    ("Vertical", "VMaximizeKey", Resize(2, 0)),
+                    ("Horizontal", "HMaximizeKey", Resize(0, 2)),
+                    ("Central", "CenterKey", Center),
+                    ("Left half", "LHMaximizeKey", Resize(-1, 0)),
+                    ("Right half", "RHMaximizeKey", Resize(1, 0)),
+                    ("Top half", "THMaximizeKey", Resize(0, -1)),
+                    ("Bottom half", "BHMaximizeKey", Resize(0, 1)),
+                    ("Top left", "TLCMaximizeKey", Resize(-1, -1)),
+                    ("Top right", "TRCMaximizeKey", Resize(1, -1)),
+                    ("Bottom left", "BLCMaximizeKey", Resize(-1, 1)),
+                    ("Bottom right", "BRCMaximizeKey", Resize(1, 1)),
+                    ("Tiled", "MaximusKey", Maximus),
+                ]
+                .into_iter()
+                .map(|(name, key, shortcut)| {
+                    (self.menu_key(name, key), Geometry(w.clone(), shortcut))
+                })
+                .collect();
+                self.open_menu(pos, "Other maximization", items);
+            }
+            WindowOptions(w) => {
+                use WindowOption::*;
+                let mut items = Vec::new();
+                for (label, key, opt) in [
+                    (
+                        tr("Keep on top", "Manter sobre outros"),
+                        "KeepOnTopKey",
+                        KeepOnTop,
+                    ),
+                    (
+                        tr("Keep at bottom", "Manter embaixo"),
+                        "KeepAtBottomKey",
+                        KeepAtBottom,
+                    ),
+                    (
+                        tr("Omnipresent", "Onipresente"),
+                        "OmnipresentKey",
+                        Omnipresent,
+                    ),
+                ] {
+                    let mark = if crate::stacking::checked(&w, opt) {
+                        "✓"
+                    } else {
+                        " "
+                    };
+                    let act = if opt != Omnipresent && !crate::frame::shown(&w) {
+                        Disabled
+                    } else {
+                        Toggle(w.clone(), opt)
+                    };
+                    items.push((self.menu_key(&format!("{mark} {label}"), key), act));
+                }
+                for slot in 0..10 {
+                    let mark = if self.groups.mask(&w) & (1 << slot) != 0 {
+                        "◆"
+                    } else if self.groups.occupied(slot) {
+                        "✓"
+                    } else {
+                        " "
+                    };
+                    let key = format!("WindowShortcut{}Key", slot + 1);
+                    let label = format!("{mark} Set Shortcut {}", slot + 1);
+                    let text = self.menu_key(&label, &key);
+                    let act = if text == label {
+                        Disabled
+                    } else {
+                        Assign(w.clone(), slot)
+                    };
+                    items.push((text, act));
+                }
+                self.open_menu(pos, tr("Options", "Opções"), items)
+            }
+            Expand(expansion, answer) => match expansion.advance(&answer, self.workspace) {
+                Step::Ready(cmd) => {
+                    self.run_action(Launch(menu_command::shell(cmd, None)), pos, serial, time)
+                }
+                Step::Selection(cmd) => self.shell.selection = Selection::request(self, cmd),
+                Step::Prompt {
+                    title,
+                    caption,
+                    next,
+                } => {
+                    self.open_menu(
+                        pos,
+                        &title,
+                        vec![(String::new(), Dismiss), (caption, Dismiss)],
+                    );
+                    self.shell.menu.as_mut().unwrap().command =
+                        Some((Prompt::Argument(next), String::new()));
+                }
+            },
             Run | AddLauncher | Rename => {
                 let (title, kind) = match action {
                     AddLauncher => (
@@ -949,27 +1208,57 @@ impl WindowMaker {
                                 .clone()
                                 .unwrap_or_default()
                         });
-                        items.push((format!("[{}] {title}", idx + 1), Focus(window.clone())));
+                        let right = crate::marks::switch_text(
+                            window,
+                            &self.preferences.workspace_names[idx],
+                            &self.preferences.frame.textures,
+                        );
+                        items.push((format!("{title}\t{right}"), Focus(window.clone())));
                     }
                 }
                 self.open_menu(pos, tr("Windows", "Janelas"), items);
             }
             Workspaces | MoveTo(_) => {
-                let items = self
-                    .preferences
-                    .workspace_names
-                    .iter()
-                    .enumerate()
-                    .map(|(i, name)| {
-                        let marker = if i == self.workspace { "•" } else { " " };
-                        let item = if let MoveTo(w) = &action {
-                            Send(w.clone(), i)
+                let mut items = Vec::new();
+                if matches!(action, Workspaces) {
+                    items.push((tr("New", "Novo").into(), NewWorkspace));
+                    items.push((
+                        tr("Destroy Last", "Destruir Último").into(),
+                        if self.workspace + 1 == self.inactive.len() {
+                            Disabled
                         } else {
-                            Workspace(i)
-                        };
-                        (format!("{marker} {}   {name}", i + 1), item)
-                    })
-                    .collect();
+                            DeleteLast
+                        },
+                    ));
+                    items.push((
+                        self.menu_key("Last Used", "LastWorkspaceKey"),
+                        if self.workspace == self.last_workspace {
+                            Disabled
+                        } else {
+                            Workspace(self.last_workspace)
+                        },
+                    ));
+                }
+                for (i, name) in self.preferences.workspace_names.iter().enumerate() {
+                    let marker = if i == self.workspace { "✓" } else { " " };
+                    let (item, prefix) = if let MoveTo(w) = &action {
+                        (
+                            if i == self.workspace {
+                                Disabled
+                            } else {
+                                Send(w.clone(), i)
+                            },
+                            "MoveToWorkspace",
+                        )
+                    } else {
+                        (Workspace(i), "Workspace")
+                    };
+                    let mut label = format!("{marker} {name}");
+                    if i / 10 == self.workspace / 10 {
+                        label = self.menu_key(&label, &format!("{prefix}{}Key", i % 10 + 1));
+                    }
+                    items.push((label, item));
+                }
                 self.open_menu(pos, tr("Workspaces", "Áreas de trabalho"), items);
             }
             Workspace(i) => self.switch_workspace(i, serial, time),
@@ -986,9 +1275,12 @@ impl WindowMaker {
                     tr("Maximize", "Maximizar")
                 };
                 let mut items = vec![
-                    (label.into(), Maximize(w.clone())),
-                    (tr("Miniaturize", "Minimizar").into(), Mini(w.clone())),
-                    (tr("Move to…", "Mover para…").into(), MoveTo(w.clone())),
+                    (self.menu_key(label, "MaximizeKey"), Maximize(w.clone())),
+                    ("Other maximization".into(), OtherMax(w.clone())),
+                    (
+                        self.menu_key(tr("Miniaturize", "Minimizar"), "MiniaturizeKey"),
+                        Mini(w.clone()),
+                    ),
                 ];
                 if self.space.outputs().nth(1).is_some() {
                     items.push((
@@ -1002,9 +1294,28 @@ impl WindowMaker {
                     } else {
                         tr("Shade", "Enrolar")
                     };
-                    items.push((label.into(), Shade(w.clone())));
+                    items.push((self.menu_key(label, "ShadeKey"), Shade(w.clone())));
                 }
-                items.push((tr("Close", "Fechar").into(), Close(w)));
+                let label = if self.groups.selected(&w) {
+                    "Deselect"
+                } else {
+                    tr("Select", "Selecionar")
+                };
+                items.push((self.menu_key(label, "SelectKey"), SelectWindow(w.clone())));
+                items.push((
+                    tr("Move To", "Mover Para").into(),
+                    if crate::stacking::omnipresent(&w) {
+                        Disabled
+                    } else {
+                        MoveTo(w.clone())
+                    },
+                ));
+                items.push((tr("Options", "Opções").into(), WindowOptions(w.clone())));
+                items.push((
+                    self.menu_key("Launch", "WindowRelaunchKey"),
+                    self.relaunch_args(&w).map(Launch).unwrap_or(Disabled),
+                ));
+                items.push((self.menu_key(tr("Close", "Fechar"), "CloseKey"), Close(w)));
                 self.open_menu(pos, tr("Window", "Janela"), items);
             }
             Focus(w) => {
@@ -1032,6 +1343,7 @@ impl WindowMaker {
             }
             Close(w) => w.toplevel().unwrap().send_close(),
             Refresh => {
+                self.shell.generated.clear();
                 self.shell.images.get_mut().clear();
                 for window in self.space.elements() {
                     crate::frame::reset_cache(window);
@@ -1067,21 +1379,12 @@ impl WindowMaker {
                 } else {
                     self.clear_session()
                 };
-                match result {
-                    Err(e) => self.open_menu(
+                if let Err(e) = result {
+                    self.open_menu(
                         pos,
                         tr("Cannot save session", "Falha ao salvar a sessão"),
                         vec![(e.to_string(), Dismiss)],
-                    ),
-                    Ok(()) => self.open_menu(
-                        pos,
-                        if matches!(action, SaveSession) {
-                            tr("Session saved", "Sessão salva")
-                        } else {
-                            tr("Session cleared", "Sessão removida")
-                        },
-                        vec![("OK".into(), Dismiss)],
-                    ),
+                    );
                 }
             }
             ConfirmExit => self.open_menu(
@@ -1102,32 +1405,161 @@ impl WindowMaker {
         };
         parent.select(Some(i));
         let action = parent.items[i].1.clone();
-        let cascade = action.cascade();
         let pos = parent.bounds.loc;
+        if let Action::Dynamic(source) = action {
+            if parent.pending.is_none() {
+                let key = parent.key();
+                if source.cache() {
+                    if let Some((_, menu)) = self
+                        .shell
+                        .generated
+                        .get(&key)
+                        .filter(|(spec, _)| *spec == source)
+                    {
+                        let menu = menu.clone();
+                        self.run_action(Action::Submenu(menu, false), pos, serial, time);
+                        self.attach(parent, i);
+                        return;
+                    }
+                }
+                let size = self.output_at(pos).size;
+                match Pending::start(
+                    source,
+                    self.socket_name.clone(),
+                    (size.w, size.h),
+                    self.loop_signal.clone(),
+                ) {
+                    Ok(worker) => parent.pending = Some(worker),
+                    Err(e) => eprintln!("OPEN_MENU: {e}"),
+                }
+            }
+            self.shell.menu = Some(parent);
+            return;
+        }
+        if matches!(action, Action::Disabled) {
+            self.shell.menu = Some(parent);
+            return;
+        }
+        let cascade = action.cascade();
         self.run_action(action, pos, serial, time);
         if cascade {
-            let output = self.output_at(pos);
-            if let Some(child) = &mut self.shell.menu {
-                let right = pos.x + parent.bounds.size.w;
-                let width = child.bounds.size.w;
-                let x = if right + width <= output.loc.x + output.size.w {
-                    right
-                } else {
-                    (pos.x - width).max(output.loc.x)
-                };
-                let y = if self.preferences.align_submenus {
-                    pos.y
-                } else {
-                    pos.y + HEADER + ROW * (i - parent.first) as i32
-                };
-                child.bounds.loc = (
-                    x,
-                    y.min(output.loc.y + output.size.h - child.bounds.size.h)
-                        .max(output.loc.y),
-                )
-                    .into();
-                child.parent = Some(Box::new(parent));
+            self.attach(parent, i)
+        }
+    }
+
+    pub fn poll_menu(&mut self) {
+        if let Some(mut request) = self.shell.selection.take() {
+            match request.poll() {
+                Ok(Some(args)) => {
+                    if let Err(e) = self.launch(&args, None) {
+                        eprintln!("SHEXEC: {e}");
+                    }
+                }
+                Ok(None) => self.shell.selection = Some(request),
+                Err(e) => eprintln!("PRIMARY: {e}"),
             }
+        }
+        let Some(m) = self.shell.menu.as_mut() else {
+            return;
+        };
+        let Some(pending) = m.pending.as_ref() else {
+            return;
+        };
+        let contents = match pending.result.try_recv() {
+            Err(std::sync::mpsc::TryRecvError::Empty) => return,
+            Ok(value) => value,
+            Err(_) => None,
+        };
+        m.pending = None;
+        let Some(i) = m.selected else { return };
+        let Action::Dynamic(source) = m.items[i].1.clone() else {
+            return;
+        };
+        let key = m.key();
+        let mut title = m.items[i].0.clone();
+        let items = match contents {
+            Some(Contents::Definition(def)) => {
+                if let Some(text) = def.array().first().and_then(Value::string) {
+                    title = text.into()
+                }
+                let items = menu_items(&def, false);
+                if items.is_empty() {
+                    return;
+                }
+                // Rebuild the menu portion of the key map when a pipe or a file
+                // is replaced. Descendant bindings belong to the old cascade.
+                self.shell
+                    .generated
+                    .retain(|path, _| !path.starts_with(&key));
+                self.shell.generated.insert(key, (source, def));
+                self.rebind_menus();
+                items
+            }
+            Some(Contents::Directory(entries)) => entries
+                .into_iter()
+                .map(|(name, entry)| {
+                    (
+                        name,
+                        match entry {
+                            Entry::Folder(s) => Action::Dynamic(s),
+                            Entry::Command(args) => Action::Launch(args),
+                        },
+                    )
+                })
+                .collect(),
+            None => return,
+        };
+        let parent = self.shell.menu.take().unwrap();
+        self.open_menu(parent.bounds.loc, &title, items);
+        self.attach(parent, i);
+        self.needs_redraw = true;
+    }
+
+    pub fn load_root_menu(&mut self) {
+        if self.classic {
+            return;
+        }
+        let size = self.output_rect().size;
+        self.preferences.menu =
+            crate::plist::domain_for_screen("WMRootMenu", Some((size.w, size.h)));
+        self.shell.generated.clear();
+        self.rebind_menus();
+    }
+
+    fn rebind_menus(&mut self) {
+        let mut root = self.preferences.menu.array().to_vec();
+        root.extend(self.shell.generated.values().map(|(_, menu)| menu.clone()));
+        let mut shortcuts =
+            wmaker_wayland::shortcuts::Shortcuts::load(&self.preferences.frame.textures);
+        self.preferences.menu_shortcuts = bind_menu(&Value::Array(root), &mut shortcuts);
+        self.preferences.shortcuts = shortcuts;
+    }
+
+    fn attach(&mut self, parent: Menu, i: usize) {
+        let pos = parent.bounds.loc;
+        let output = self.output_at(pos);
+        if let Some(child) = &mut self.shell.menu {
+            let right = pos.x + parent.bounds.size.w;
+            let width = child.bounds.size.w;
+            let x = if right + width <= output.loc.x + output.size.w {
+                right
+            } else {
+                (pos.x - width).max(output.loc.x)
+            };
+            let y = if self.preferences.align_submenus {
+                pos.y
+            } else {
+                pos.y + HEADER + ROW * (i - parent.first) as i32
+            };
+            child.bounds.loc = (
+                x,
+                y.min(output.loc.y + output.size.h - child.bounds.size.h)
+                    .max(output.loc.y),
+            )
+                .into();
+            child.parent = Some(Box::new(parent));
+        } else {
+            self.shell.menu = Some(parent);
         }
     }
 
@@ -1137,6 +1569,16 @@ impl WindowMaker {
             self.shell.menu.as_mut().unwrap().select(None);
             return;
         };
+        // Motion within the same parent row keeps the child (including
+        // a double-pipe menu) open until a different entry is selected.
+        if depth > 0
+            && menu
+                .chain()
+                .nth(depth)
+                .is_some_and(|m| m.selected.is_some() && m.row(pos) == m.selected)
+        {
+            return;
+        }
         for _ in 0..depth {
             self.shell.menu = self.shell.menu.take().unwrap().parent.map(|p| *p);
         }
@@ -1149,17 +1591,7 @@ impl WindowMaker {
     }
 
     pub(crate) fn adjacent_workspace(&self, forward: bool) -> Option<Action> {
-        let len = self.inactive.len();
-        let next = if !forward {
-            self.workspace
-                .checked_sub(1)
-                .or_else(|| self.preferences.cycle_workspaces.then_some(len - 1))
-        } else if self.workspace + 1 < len {
-            Some(self.workspace + 1)
-        } else {
-            self.preferences.cycle_workspaces.then_some(0)
-        };
-        next.map(Action::Workspace)
+        self.relative_workspace(forward).map(Action::Workspace)
     }
 
     pub fn shell_key(&mut self, key: Keysym, serial: Serial, time: u32) {
@@ -1185,10 +1617,11 @@ impl WindowMaker {
                         *menu.image.get_mut() = None;
                     }
                     Keysym::Return | Keysym::KP_Enter => {
-                        if line.trim().is_empty() {
+                        if line.trim().is_empty() && !matches!(kind, Prompt::Argument(_)) {
                             return;
                         }
                         let action = match kind {
+                            Prompt::Argument(next) => Expand(next.clone(), line.clone()),
                             Prompt::Run => {
                                 let Some(args) = shlex::split(line).filter(|a| !a.is_empty())
                                 else {
@@ -1230,29 +1663,33 @@ impl WindowMaker {
         }
     }
 
-    pub fn title_click(&mut self, window: &Window, serial: Serial, time: u32) -> bool {
+    pub fn title_click(&mut self, window: &Window, button: u32, serial: Serial, time: u32) -> bool {
         let pos = self
             .seat
             .get_pointer()
             .unwrap()
             .current_location()
             .to_i32_floor();
-        if self.shell.last_title.take().is_some_and(|(w, p, t)| {
-            w == *window
-                && time.wrapping_sub(t) <= self.preferences.double_click_ms
-                && p.x.abs_diff(pos.x) <= 4
-                && p.y.abs_diff(pos.y) <= 4
-        }) {
-            let action = if self.preferences.double_click_maximize {
+        if double_title_click(
+            self.shell.last_title.take(),
+            window,
+            pos,
+            button,
+            time,
+            self.preferences.double_click_ms,
+        ) {
+            let action = if button == 0x112 {
+                Action::SelectWindow(window.clone())
+            } else if self.preferences.double_click_maximize {
                 Action::Maximize(window.clone())
             } else {
                 Action::Shade(window.clone())
             };
             self.run_action(action, pos, serial, time);
-            self.shell.captured = Some(0x110);
+            self.shell.captured = Some(button);
             return true;
         }
-        self.shell.last_title = Some((window.clone(), pos, time));
+        self.shell.last_title = Some((window.clone(), pos, button, time));
         false
     }
 
@@ -1273,6 +1710,13 @@ impl WindowMaker {
             .unwrap()
             .current_location()
             .to_i32_floor();
+        if self.groups.selecting() {
+            if !pressed && self.shell.captured == Some(button) {
+                self.shell.captured = None;
+                self.end_rectangle(pos);
+            }
+            return true;
+        }
         if !pressed {
             if self.shell.captured != Some(button) {
                 return false;
@@ -1292,7 +1736,9 @@ impl WindowMaker {
             return true;
         }
         let previous = self.shell.last_tile.take();
-        if !matches!(target, Some(Target::Frame(_, crate::frame::Part::Title))) || button != 0x110 {
+        if !matches!(target, Some(Target::Frame(_, crate::frame::Part::Title)))
+            || !matches!(button, 0x110 | 0x112)
+        {
             self.shell.last_title = None;
         }
         if self.shell.menu.is_some() {
@@ -1300,6 +1746,9 @@ impl WindowMaker {
             if button == 0x110 {
                 self.menu_motion(pos, serial, time);
                 let menu = self.shell.menu.as_ref().unwrap();
+                if menu.command.is_some() && menu.bounds.contains(pos) {
+                    return true;
+                }
                 if let Some(i) = menu.row(pos) {
                     self.activate_entry(i, serial, time);
                     return true;
@@ -1317,6 +1766,11 @@ impl WindowMaker {
             }
             let action = match self.preferences.desktop_buttons[(button - 0x110) as usize].as_str()
             {
+                "selectwindows" => {
+                    self.groups.start_rectangle(pos);
+                    self.needs_redraw = true;
+                    None
+                }
                 "openapplicationsmenu" => Some(Action::Applications),
                 "openwindowlistmenu" => Some(Action::Windows),
                 "movetonextworkspace" => self.adjacent_workspace(true),
@@ -1412,6 +1866,17 @@ impl WindowMaker {
 mod tests {
     use super::*;
     #[test]
+    fn middle_double_click_requires_the_same_title_and_button() {
+        let prev = Some((3, (10, 20).into(), 0x112, 100));
+        let clicked =
+            |w, button, time| double_title_click(prev, &w, (11, 20).into(), button, time, 250);
+        assert!(clicked(3, 0x112, 350));
+        assert!(!clicked(3, 0x110, 350));
+        assert!(!clicked(4, 0x112, 350));
+        assert!(!clicked(3, 0x112, 351));
+    }
+
+    #[test]
     fn native_session_actions_preserve_confirmation_and_ignore_foreign_managers() {
         let menu=crate::plist::parse("(WM,(Save,SAVE_SESSION),(Clear,CLEAR_SESSION),(Exit,EXIT,QUICK),(Restart,RESTART,other))").unwrap();
         let items = menu_items(&menu, false);
@@ -1437,6 +1902,7 @@ mod tests {
     #[test]
     fn classic_menu_keeps_the_title_separate_from_scrolling_rows() {
         let mut menu = Menu {
+            pending: None,
             parent: None,
             title: "Window Maker".into(),
             command: None,
@@ -1484,7 +1950,7 @@ mod tests {
         let root = crate::plist::parse(include_str!("../../../WindowMaker/plmenu.in")).unwrap();
         let items = menu_items(&root, false);
         assert!(items.iter().any(|(_, a)| matches!(a, Action::Terminal)));
-        assert!(items.iter().any(|(_, a)| matches!(a, Action::Run)));
+        assert!(items.iter().any(|(_, a)| matches!(a, Action::Expand(..))));
         assert!(items.iter().any(|(s, a)| s == "Session" && a.cascade()));
     }
     #[test]

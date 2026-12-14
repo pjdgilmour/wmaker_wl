@@ -119,7 +119,7 @@ fn resist(
     (axis(true), axis(false)).into()
 }
 
-fn bounds(data: &WindowMaker, w: &Window) -> Option<Rect> {
+pub(crate) fn bounds(data: &WindowMaker, w: &Window) -> Option<Rect> {
     let r = data.space.element_geometry(w)?;
     if crate::frame::decorated(w.toplevel()?) {
         let mut frame = crate::frame::outer_rect(r);
@@ -129,6 +129,63 @@ fn bounds(data: &WindowMaker, w: &Window) -> Option<Rect> {
         Some(frame)
     } else {
         Some(r)
+    }
+}
+
+// src/moveres.c doWindowMove keeps 20 pixels of each selected frame reachable.
+fn group_delta(frame: Rect, screen: Rect, delta: Point<i32, Logical>) -> Point<i32, Logical> {
+    let axis = |pos: i32, size: i32, start: i32, length: i32, offset: i32| {
+        let target = pos + offset;
+        if target + size < start + 20 {
+            start + 20 - size - pos
+        } else if target + 20 > start + length {
+            start + length - 20 - pos
+        } else {
+            offset
+        }
+    };
+    (
+        axis(
+            frame.loc.x,
+            frame.size.w,
+            screen.loc.x,
+            screen.size.w,
+            delta.x,
+        ),
+        axis(
+            frame.loc.y,
+            frame.size.h,
+            screen.loc.y,
+            screen.size.h,
+            delta.y,
+        ),
+    )
+        .into()
+}
+
+fn move_selection(data: &mut WindowMaker, delta: Point<i32, Logical>) {
+    let Some(screen) = data.outputs_layout().reduce(Rect::merge) else {
+        return;
+    };
+    // Smithay raises each mapped element. Replay the original order from
+    // the first moved frame up so moving a group does not raise its peers.
+    let stack: Vec<_> = data
+        .space
+        .elements()
+        .skip_while(|w| !data.groups.selected(w))
+        .cloned()
+        .collect();
+    for window in stack {
+        if data.groups.selected(&window) {
+            if let (Some(loc), Some(frame)) =
+                (data.space.element_location(&window), bounds(data, &window))
+            {
+                data.space
+                    .map_element(window, loc + group_delta(frame, screen, delta), false);
+            }
+        } else {
+            data.space.raise_element(&window, false);
+        }
     }
 }
 
@@ -202,6 +259,12 @@ impl PointerGrab<WindowMaker> for MoveSurfaceGrab {
         data.snap_preview = self.preview(data, event);
         let delta = event.location - self.start_data.location;
         let mut location = (self.initial_window_location.to_f64() + delta).to_i32_round();
+        if data.groups.selected(&self.window) {
+            if let Some(current) = data.space.element_location(&self.window) {
+                move_selection(data, location - current);
+            }
+            return;
+        }
         let r = data.preferences.resistance;
         if r > 0 && !data.classic {
             let Some(frame) = bounds(data, &self.window) else {
@@ -231,6 +294,7 @@ impl PointerGrab<WindowMaker> for MoveSurfaceGrab {
             ) + offset;
         }
         data.space.map_element(self.window.clone(), location, true);
+        crate::stacking::restack(&mut data.space);
     }
 
     fn relative_motion(
@@ -254,6 +318,7 @@ impl PointerGrab<WindowMaker> for MoveSurfaceGrab {
         if !handle.current_pressed().contains(&self.start_data.button) {
             if let Some(rect) = data.snap_preview.take() {
                 self.snap(data, rect);
+                crate::stacking::restack(&mut data.space);
             }
             handle.unset_grab(self, data, event.serial, event.time, true);
         }
@@ -356,6 +421,15 @@ impl PointerGrab<WindowMaker> for MoveSurfaceGrab {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn grouped_drag_clamps_each_frame_against_the_whole_screen() {
+        let screen = Rect::new((-640, 0).into(), (1280, 480).into());
+        let frame = Rect::new((40, 60).into(), (100, 80).into());
+        let moved = |dx, dy| frame.loc + group_delta(frame, screen, (dx, dy).into());
+        assert_eq!(moved(-100, 20), (-60, 80).into());
+        assert_eq!(moved(-1000, -200), (-720, -60).into());
+        assert_eq!(moved(1000, 500), (620, 460).into());
+    }
     #[test]
     fn resistance_respects_dock_and_neighbor_span() {
         let area = Rect::new((64, 0).into(), (640, 480).into());
